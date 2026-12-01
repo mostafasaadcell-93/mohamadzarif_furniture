@@ -26,7 +26,7 @@
   const T = {
     nav_home: ["الرئيسية", "Home"], nav_shop: ["المعرض", "Shop"], nav_offers: ["العروض", "Offers"], nav_visit: ["زورونا", "Visit"],
     my_order: ["طلبي", "My order"], order_title: ["طلبي", "My order"],
-    hero_eyebrow: ["معرض مفروشات · مغدوشة", "Furniture gallery · Maghdouche"],
+    hero_eyebrow: ["مفروشات فاخرة لكل البيت", "Fine furniture for every room"],
     hero_title: ["فخامة تليق ببيتك، وأسعار تلحق حالك فيها.", "Luxury your home deserves, at prices worth rushing for."],
     hero_lead: ["غرف نوم، كنب وصالونات، سفرة وخزائن. تفرّج، اختار، وابعت طلبك على واتساب بكبسة زر.", "Bedrooms, sofas, dining and storage. Browse, pick, and send your order on WhatsApp in one tap."],
     hero_shop: ["تصفّح المعرض", "Browse the gallery"], hero_offers: ["عروض الأسبوع", "This week's offers"],
