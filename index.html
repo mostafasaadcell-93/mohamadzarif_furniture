@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@400;500;600&family=Jost:wght@300;400;500&family=Tajawal:wght@300;400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600&family=Inter+Tight:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>
   (function () {
@@ -28,16 +28,8 @@
 
 <!-- Intro: the arch draws, the monogram settles, the doors open -->
 <div class="intro" aria-hidden="true">
-  <div class="intro-stage">
-    <svg class="intro-arch" viewBox="0 0 200 300">
-      <path class="i-line" pathLength="1" d="M28 296V100A72 72 0 0 1 172 100V296Z"/>
-      <path class="i-line thin" pathLength="1" d="M39 285V100A61 61 0 0 1 161 100V285Z"/>
-      <path class="i-dia" d="M100 2l6.5 8.5-6.5 8.5-6.5-8.5z"/>
-    </svg>
-    <span class="intro-mz">MZ</span>
-  </div>
-  <p class="intro-name"><span>AL ZARIF</span><small>غاليري محمد الظريف</small></p>
-  <div class="door l"></div><div class="door r"></div>
+  <img class="intro-logo" src="assets/img/logo-stacked.svg" alt="">
+  <span class="intro-line"></span>
 </div>
 
 <header class="top">
@@ -63,34 +55,32 @@
   <!-- HOME -->
   <section class="view" data-view="home">
     <div class="hero">
-      <div class="walls" aria-hidden="true"></div>
-      <div class="shell hero-grid">
-        <div class="hero-copy reveal">
-          <p class="eyebrow" data-t="hero_eyebrow">معرض مفروشات · مغدوشة</p>
-          <h1 class="h1" data-t="hero_title">فخامة تليق ببيتك، وأسعار تلحق حالك فيها.</h1>
-          <p class="lead" data-t="hero_lead">غرف نوم، كنب وصالونات، سفرة وخزائن. تفرّج، اختار، وابعت طلبك على واتساب بكبسة زر.</p>
-          <div class="actions">
-            <a class="btn gold" href="#shop" data-t="hero_shop">تصفّح المعرض</a>
-            <a class="btn ghost" href="#offers" data-t="hero_offers">عروض الأسبوع</a>
-          </div>
-          <ul class="hero-facts">
-            <li><b dir="ltr">70 081 511</b><span data-t="fact_wa">واتساب واتصال</span></li>
-            <li><b data-t="fact_place">درب السيم</b><span data-t="fact_place2">طريق مغدوشة العام</span></li>
-          </ul>
+      <div class="hero-copy">
+        <p class="eyebrow" data-t="hero_eyebrow">معرض مفروشات · مغدوشة</p>
+        <h1 class="h1" data-t="hero_title">فخامة تليق ببيتك، وأسعار تلحق حالك فيها.</h1>
+        <p class="lead" data-t="hero_lead">غرف نوم، كنب وصالونات، سفرة وخزائن. تفرّج، اختار، وابعت طلبك على واتساب بكبسة زر.</p>
+        <div class="actions">
+          <a class="btn gold" href="#shop" data-t="hero_shop">تصفّح المعرض</a>
+          <a class="btn ghost" href="#offers" data-t="hero_offers">عروض الأسبوع</a>
         </div>
-        <figure class="hero-arch reveal">
-          <span class="dia" aria-hidden="true"></span>
-          <div class="arch big"><img src="assets/media/showroom.webp" alt="" data-t-alt="showroom_alt" fetchpriority="high"></div>
-          <figcaption data-t="hero_cap">من داخل المعرض</figcaption>
-        </figure>
       </div>
+      <figure class="hero-media">
+        <img src="assets/media/showroom-lg.webp" alt="" data-t-alt="showroom_alt" fetchpriority="high">
+        <figcaption><span class="dot"></span><span data-t="hero_cap">من داخل المعرض</span></figcaption>
+      </figure>
+    </div>
+    <div class="infobar shell">
+      <div><small data-t="fact_wa">واتساب واتصال</small><b dir="ltr">70 081 511</b></div>
+      <div><small data-t="lbl_address">العنوان</small><b data-t="fact_place_full">درب السيم، طريق مغدوشة</b></div>
+      <div><small data-t="offers_eyebrow">مهرجان الأسعار</small><b data-t="fact_offers">عروض جديدة كل أسبوع</b></div>
     </div>
 
     <div class="marquee" aria-hidden="true"><div class="track" data-marquee></div></div>
 
-    <section class="band shell">
+    <section class="band shell cats-band">
       <div class="head reveal"><p class="eyebrow" data-t="cats_eyebrow">الأقسام</p><h2 class="h2" data-t="cats_title">اختار القسم</h2></div>
       <div class="cats" data-cats></div>
+      <img class="cat-peek" alt="" aria-hidden="true">
     </section>
 
     <section class="band offers-band" id="offers-home">
@@ -113,14 +103,14 @@
 
     <section class="promise">
       <div class="shell promise-grid">
-        <div class="reveal"><span class="p-ico">◆</span><h3 data-t="p1_t">شوفها بعينك</h3><p data-t="p1_d">كل قطعة معروضة بالمعرض. تعا جرّبها قبل ما تقرر.</p></div>
-        <div class="reveal"><span class="p-ico">◆</span><h3 data-t="p2_t">أسعار واضحة</h3><p data-t="p2_d">عروض ومهرجانات أسعار على طول، والسعر بتعرفه من أول رسالة.</p></div>
-        <div class="reveal"><span class="p-ico">◆</span><h3 data-t="p3_t">اطلب على واتساب</h3><p data-t="p3_d">جمّع طلبك من الموقع وابعته دفعة وحدة، ومنرد عليك فورًا.</p></div>
+        <div class="reveal"><h3 data-t="p1_t">شوفها بعينك</h3><p data-t="p1_d">كل قطعة معروضة بالمعرض. تعا جرّبها قبل ما تقرر.</p></div>
+        <div class="reveal"><h3 data-t="p2_t">أسعار واضحة</h3><p data-t="p2_d">عروض ومهرجانات أسعار على طول، والسعر بتعرفه من أول رسالة.</p></div>
+        <div class="reveal"><h3 data-t="p3_t">اطلب على واتساب</h3><p data-t="p3_d">جمّع طلبك من الموقع وابعته دفعة وحدة، ومنرد عليك فورًا.</p></div>
       </div>
     </section>
 
     <section class="band shell visit-teaser">
-      <div class="arch med reveal"><img src="assets/media/showroom.webp" alt="" loading="lazy"></div>
+      <div class="visit-media reveal"><img src="assets/media/showroom-lg.webp" alt="" loading="lazy"></div>
       <div class="reveal">
         <p class="eyebrow" data-t="visit_eyebrow">زورونا</p>
         <h2 class="h2" data-t="visit_title">المعرض بانتظارك</h2>
@@ -172,7 +162,7 @@
       <h1 class="h1" data-t="visit_title">المعرض بانتظارك</h1>
     </div></div>
     <div class="shell band tight visit-grid">
-      <div class="arch tall"><img src="assets/media/showroom.webp" alt="" loading="lazy"></div>
+      <div class="visit-media"><img src="assets/media/showroom-lg.webp" alt="" loading="lazy"></div>
       <div class="visit-info">
         <div class="info"><small data-t="lbl_address">العنوان</small><p data-t="address">مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال</p><a class="link" data-maps target="_blank" rel="noopener" data-t="open_maps">افتح على الخريطة</a></div>
         <div class="info"><small data-t="lbl_phone">واتساب واتصال</small><p class="num" dir="ltr">+961 70 081 511</p>
@@ -201,7 +191,7 @@
   <div class="drawer-top"><h2 id="order-title" data-t="order_title">طلبي</h2><button class="x" type="button" data-close-order aria-label="Close">✕</button></div>
   <div class="drawer-body">
     <ul class="lines" data-lines></ul>
-    <div class="empty" data-empty><span class="arch-ico" aria-hidden="true"></span><p data-t="empty">قائمة طلبك فاضية. تصفّح المعرض وزيد القطع اللي عجبتك.</p><a class="btn gold" href="#shop" data-close-order data-t="hero_shop">تصفّح المعرض</a></div>
+    <div class="empty" data-empty><p data-t="empty">قائمة طلبك فاضية. تصفّح المعرض وزيد القطع اللي عجبتك.</p><a class="btn gold" href="#shop" data-close-order data-t="hero_shop">تصفّح المعرض</a></div>
     <form class="order-form" data-order-form novalidate>
       <div class="field"><label for="o-name" data-t="f_name">الاسم</label><input id="o-name" name="name" autocomplete="name"></div>
       <div class="field"><label for="o-phone" data-t="f_phone">رقم الهاتف</label><input id="o-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+961" dir="ltr"></div>

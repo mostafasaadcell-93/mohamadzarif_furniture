@@ -30,7 +30,7 @@
     hero_title: ["فخامة تليق ببيتك، وأسعار تلحق حالك فيها.", "Luxury your home deserves, at prices worth rushing for."],
     hero_lead: ["غرف نوم، كنب وصالونات، سفرة وخزائن. تفرّج، اختار، وابعت طلبك على واتساب بكبسة زر.", "Bedrooms, sofas, dining and storage. Browse, pick, and send your order on WhatsApp in one tap."],
     hero_shop: ["تصفّح المعرض", "Browse the gallery"], hero_offers: ["عروض الأسبوع", "This week's offers"],
-    fact_wa: ["واتساب واتصال", "WhatsApp & calls"], fact_place: ["درب السيم", "Darb El Sim"], fact_place2: ["طريق مغدوشة العام", "Maghdouche main road"],
+    fact_wa: ["واتساب واتصال", "WhatsApp & calls"], fact_place_full: ["درب السيم، طريق مغدوشة", "Darb El Sim, Maghdouche road"], fact_offers: ["عروض جديدة كل أسبوع", "New offers every week"], fact_place: ["درب السيم", "Darb El Sim"], fact_place2: ["طريق مغدوشة العام", "Maghdouche main road"],
     hero_cap: ["من داخل المعرض", "Inside the gallery"], showroom_alt: ["صالون معروض داخل غاليري محمد الظريف", "A salon on display inside Gallery Mohamad Al Zarif"],
     cats_eyebrow: ["الأقسام", "Collections"], cats_title: ["اختار القسم", "Pick a collection"],
     offers_eyebrow: ["مهرجان الأسعار", "Price festival"], offers_title: ["عروض الأسبوع", "This week's offers"], all_offers: ["كل العروض", "All offers"],
@@ -78,10 +78,10 @@
   const catName = (id) => nm(CATS.find((c) => c.id === id) || { ar: "", en: "" });
   function card(p) {
     return '<article class="card reveal"><a class="card-link" href="#p-' + p.id + '">' +
-      '<div class="arch"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy"></div>' +
-      '<p class="c-cat">' + esc(catName(p.cat)) + '</p><h3 class="c-name">' + esc(nm(p)) + '</h3><p class="c-code" dir="ltr">' + esc(p.code) + "</p></a>" +
-      '<div class="c-actions"><button class="btn line small" type="button" data-add="' + p.id + '">' + esc(t("add")) + '</button>' +
-      '<a class="ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '" aria-label="' + esc(t("ask_price")) + '">' + esc(t("ask_price")) + "</a></div></article>";
+      '<div class="tile"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy"></div>' +
+      '<div class="c-meta"><div><h3 class="c-name">' + esc(nm(p)) + '</h3><p class="c-cat">' + esc(catName(p.cat)) + '</p></div><span class="c-code" dir="ltr">' + esc(p.code) + "</span></div></a>" +
+      '<div class="c-actions"><button class="btn small gold" type="button" data-add="' + p.id + '">' + esc(t("add")) + '</button>' +
+      '<a class="ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '">' + esc(t("ask_price")) + "</a></div></article>";
   }
   function reel(r) {
     return '<a class="reel reveal" href="' + IG + 'reels/" target="_blank" rel="noopener"><div class="r-media">' +
@@ -93,7 +93,7 @@
   function renderAll() {
     $("[data-cats]").innerHTML = CATS.map((c) => {
       const p = PRODUCTS.find((x) => x.cat === c.id), n = PRODUCTS.filter((x) => x.cat === c.id).length;
-      return '<a class="cat reveal" href="#shop-' + c.id + '"><div class="arch"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"></div><b>' + esc(nm(c)) + "</b><small>" + n + " " + esc(t("results")) + "</small></a>";
+      return '<a class="cat reveal" href="#shop-' + c.id + '" data-peek="' + img(p.imgs[0], true) + '"><span class="cat-thumb"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + '</b><small>' + n + " " + esc(t("results")) + '</small><span class="arrow" aria-hidden="true">↗</span></a>';
     }).join("");
     $$("[data-reels]").forEach((box) => (box.innerHTML = (box.dataset.reels === "all" ? REELS : REELS.slice(0, 4)).map(reel).join("")));
     const pick = [["bedrooms", 1], ["sofas", 4], ["dining", 2], ["tv", 0], ["consoles", 1], ["tables", 3], ["storage", 0], ["sofas", 9]].map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean);
@@ -101,6 +101,17 @@
     $("[data-chips]").innerHTML = [{ id: "", ar: t("all"), en: t("all") }].concat(CATS).map((c) => '<button class="chip" type="button" data-chip="' + c.id + '">' + esc(nm(c)) + "</button>").join("");
     renderOrder(); observe();
   }
+
+  const peek = $(".cat-peek");
+  $("[data-cats]").addEventListener("mousemove", (e) => {
+    const a = e.target.closest("[data-peek]");
+    if (!a) { peek.classList.remove("on"); return; }
+    if (peek.getAttribute("src") !== a.dataset.peek) peek.src = a.dataset.peek;
+    const r = $(".cats-band").getBoundingClientRect();
+    peek.style.transform = "translate(" + (e.clientX - r.left + 30) + "px," + (e.clientY - r.top - 120) + "px)";
+    peek.classList.add("on");
+  });
+  $("[data-cats]").addEventListener("mouseleave", () => peek.classList.remove("on"));
 
   /* ---------- Shop ---------- */
   let shopCat = "", query = "";
@@ -122,7 +133,7 @@
     const box = $("[data-pdp]");
     const draw = () => {
       box.innerHTML =
-        '<div class="pdp-media"><div class="arch hero-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div>' +
+        '<div class="pdp-media"><div class="tile hero-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div>' +
         (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") + "</div>" +
         '<div class="pdp-info"><p class="eyebrow">' + esc(catName(p.cat)) + '</p><h1 class="h1 pdp-name">' + esc(nm(p)) + "</h1>" +
         '<dl class="specs"><div><dt>' + esc(t("code")) + '</dt><dd dir="ltr">' + esc(p.code) + "</dd></div></dl>" +
@@ -200,7 +211,9 @@
     $$(".reveal:not(.in)").forEach((x) => io.observe(x));
   }
   const top = $(".top");
-  addEventListener("scroll", () => top.classList.toggle("solid", scrollY > 30), { passive: true });
+  const fab = $(".fab");
+  const onScroll = () => { top.classList.toggle("solid", scrollY > 30); fab.classList.toggle("show", scrollY > 650 || $('[data-view="home"]').hidden); };
+  addEventListener("scroll", onScroll, { passive: true });
 
   /* ---------- Router ---------- */
   function route() {
@@ -216,7 +229,7 @@
     document.title = view === "home" ? "Gallery Mohamad Al Zarif" : (view === "product" ? nm(byId[h.slice(2)]) : $('[data-nav="' + view + '"]') ? $('[data-nav="' + view + '"]').textContent : "") + " · Al Zarif";
     if (scrim.hidden === false) openOrder(false);
     window.scrollTo(0, 0);
-    observe();
+    observe(); onScroll();
   }
   addEventListener("hashchange", route);
 
@@ -225,8 +238,8 @@
   if (document.documentElement.classList.contains("show-intro")) {
     const done = () => { document.documentElement.classList.remove("show-intro"); try { sessionStorage.setItem("mz-intro", "1"); } catch (e) {} };
     intro.addEventListener("click", () => { intro.classList.add("open"); setTimeout(done, 700); });
-    setTimeout(() => intro.classList.add("open"), 2500);
-    setTimeout(done, 3400);
+    setTimeout(() => intro.classList.add("open"), 2000);
+    setTimeout(done, 2900);
   }
 
   applyLang(); renderAll(); route();
