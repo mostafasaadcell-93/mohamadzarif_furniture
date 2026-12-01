@@ -104,11 +104,13 @@ button, input { font: inherit; color: inherit; }
 
 /* Info bar */
 .infobar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.infobar > div { padding: 1.6rem 0; display: grid; gap: 0.25rem; }
-.infobar > div + div { padding-inline-start: 2rem; border-inline-start: 1px solid var(--line); }
+.infobar > * { padding: 1.6rem 1rem; display: grid; gap: 0.25rem; justify-items: center; text-align: center; }
+.infobar > * + * { border-inline-start: 1px solid var(--line); }
+.infobar a { transition: color 0.2s; } .infobar a:hover b { color: var(--gold-hi); }
+.infobar .wa-center b { font-size: 1.5rem; font-weight: 500; color: var(--gold); letter-spacing: 0.01em; }
 .infobar small { color: var(--muted); font-size: 0.82rem; }
 .infobar b { font-weight: 500; font-size: 1.1rem; }
-@media (max-width: 760px) { .infobar { grid-template-columns: 1fr; } .infobar > div + div { padding-inline-start: 0; border: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 760px) { .infobar { grid-template-columns: 1fr; } .infobar > * + * { border: 0; border-top: 1px solid var(--line); } .infobar .wa-center { order: -1; } }
 
 /* Marquee */
 .marquee { overflow: hidden; border-block: 1px solid var(--line); padding-block: 1.1rem; }
@@ -175,7 +177,7 @@ button, input { font: inherit; color: inherit; }
 
 /* Promise */
 .promise { border-block: 1px solid var(--line); }
-.promise-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.promise-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .promise-grid > div { padding: clamp(2rem, 5vw, 3.4rem) clamp(1rem, 3vw, 2.6rem); display: grid; gap: 0.6rem; align-content: start; }
 .promise-grid > div:first-child { padding-inline-start: 0; }
 .promise-grid > div + div { border-inline-start: 1px solid var(--line); }

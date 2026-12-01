@@ -55,7 +55,7 @@
     send_order: ["ابعت الطلب على واتساب", "Send order on WhatsApp"], need_name: ["اكتب اسمك ورقمك لنرد عليك.", "Add your name and number so we can reply."], sent: ["انفتح واتساب والطلب جاهز. اضغط إرسال هناك.", "WhatsApp opened with your order. Press send there."],
     remove: ["شيل", "Remove"], demo_note: ["صور المنتجات للعرض التجريبي فقط", "Product photos are placeholders for this demo"],
     hello: ["مرحبا، حابب أطلب من غاليري محمد الظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."],
-    marquee: ["غرف نوم ◆ كنب وصالونات ◆ سفرة ◆ طاولات وسط ◆ وحدات تلفزيون ◆ كونسول ومرايا ◆ خزائن ◆ مهرجان الأسعار ◆", "Bedrooms ◆ Sofas & salons ◆ Dining ◆ Coffee tables ◆ TV units ◆ Consoles & mirrors ◆ Storage ◆ Price festival ◆"]
+    marquee: ["غرف نوم ◆ كنب وصالونات ◆ سفرة ◆ طاولات وسط ◆ وحدات تلفزيون ◆ كونسول ومرايا ◆ خزائن ◆ ", "Bedrooms ◆ Sofas & salons ◆ Dining ◆ Coffee tables ◆ TV units ◆ Consoles & mirrors ◆ Storage ◆"]
   };
   let lang = document.documentElement.lang === "en" ? "en" : "ar";
   const L = () => (lang === "ar" ? 0 : 1);
@@ -95,7 +95,6 @@
       const p = PRODUCTS.find((x) => x.cat === c.id), n = PRODUCTS.filter((x) => x.cat === c.id).length;
       return '<a class="cat reveal" href="#shop-' + c.id + '" data-peek="' + img(p.imgs[0], true) + '"><span class="cat-thumb"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + '</b><small>' + n + " " + esc(t("results")) + '</small><span class="arrow" aria-hidden="true">↗</span></a>';
     }).join("");
-    $$("[data-reels]").forEach((box) => (box.innerHTML = (box.dataset.reels === "all" ? REELS : REELS.slice(0, 4)).map(reel).join("")));
     const pick = [["bedrooms", 1], ["sofas", 4], ["dining", 2], ["tv", 0], ["consoles", 1], ["tables", 3], ["storage", 0], ["sofas", 9]].map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean);
     $("[data-featured]").innerHTML = pick.map(card).join("");
     $("[data-chips]").innerHTML = [{ id: "", ar: t("all"), en: t("all") }].concat(CATS).map((c) => '<button class="chip" type="button" data-chip="' + c.id + '">' + esc(nm(c)) + "</button>").join("");
@@ -221,8 +220,7 @@
     let view = "home";
     if (h === "shop" || h.startsWith("shop-")) { view = "shop"; shopCat = h.startsWith("shop-") ? h.slice(5) : ""; renderShop(); }
     else if (h.startsWith("p-") && byId[h.slice(2)]) { view = "product"; renderProduct(byId[h.slice(2)]); }
-    else if (h === "offers" || h === "visit") view = h;
-    else if (h === "offers-home") view = "home";
+    else if (h === "visit") view = h;
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
     $$("[data-nav]").forEach((a) => a.setAttribute("aria-current", a.dataset.nav === (view === "product" ? "shop" : view) ? "page" : "false"));
     top.classList.toggle("over-hero", view === "home");
