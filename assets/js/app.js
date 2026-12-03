@@ -1,16 +1,18 @@
 /* Gallery Mohamad Al Zarif: storefront.
-   Arabic-first, hash routes (#home, #shop, #shop-<cat>, #p-<id>, #visit),
-   an order list kept in this browser and sent to WhatsApp as one message. */
+   Arabic-first, hash routes (#home, #shop, #shop-<cat>, #p-<id>, #offers, #visit),
+   an order list kept in this browser and sent to WhatsApp as one message.
+   All content comes from window.MZ_DATA (assets/js/data.js), which the admin page edits. */
 {
   const WA = "96170081511";
   const MAPS = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Total station Darb El Sim Maghdouche road Lebanon");
-  const CATS = window.MZ_CATS, PRODUCTS = window.MZ_PRODUCTS;
+  const D = window.MZ_DATA || { cats: [], products: [], offers: [] };
+  const CATS = D.cats, PRODUCTS = D.products.filter((p) => !p.hide), OFFERS = (D.offers || []).filter((o) => !o.hide);
   const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
-  const img = (id, small) => "assets/products/" + id + (small ? "-s" : "") + ".webp";
+  const img = (id, small) => "assets/products/" + (/\.(webp|jpe?g)$/i.test(id) ? (small ? id.replace(/(\.[a-z]+)$/i, "-s$1") : id) : id + (small ? "-s" : "") + ".webp");
   const wa = (text) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
 
   /* ---------- Language ---------- */
@@ -40,6 +42,10 @@
     send_order: ["ابعت الطلب على واتساب", "Send order on WhatsApp"], need_name: ["اكتب اسمك ورقمك لنرد عليك.", "Add your name and number so we can reply."], sent: ["انفتح واتساب والطلب جاهز. اضغط إرسال هناك.", "WhatsApp opened with your order. Press send there."],
     remove: ["شيل", "Remove"], f_about: ["غاليري محمد الظريف للمفروشات. غرف نوم، صالونات، سفرة وتخزين لكل البيت.", "Gallery Mohamad Al Zarif. Bedrooms, salons, dining and storage for every room."],
     f_help: ["مساعدة", "Help"], f_contact: ["تواصل معنا", "Contact"], demo_note: ["صور المنتجات للعرض التجريبي فقط", "Product photos are placeholders for this demo"],
+    nav_offers: ["عروض الأسبوع", "Weekly offers"], offers_t: ["عروض الأسبوع", "Weekly offers"], offers_lead: ["عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.", "Special prices for a limited time. Grab them before they're gone."],
+    offers_empty_t: ["ما في عروض هالأسبوع بعد", "No offers this week yet"], offers_empty_d: ["العروض الجديدة بتنزل هون كل أسبوع. تابعنا على إنستغرام لتعرف أول بأول.", "New offers land here every week. Follow us on Instagram to hear first."],
+    follow_ig: ["تابعنا على إنستغرام", "Follow us on Instagram"], all_offers: ["كل العروض", "All offers"], order_offer: ["اطلب العرض على واتساب", "Order this offer on WhatsApp"], view_piece: ["شوف القطعة", "View the piece"],
+    offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"], price: ["السعر", "Price"],
     hello: ["مرحبا، حابب أطلب من غاليري محمد الظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."]
   };
   let lang = document.documentElement.lang === "en" ? "en" : "ar";
@@ -64,20 +70,33 @@
     return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + "</a>" +
       '<button class="c-add" type="button" data-add="' + p.id + '" aria-label="' + esc(t("add")) + '">' + plus + "</button>" +
       '<a class="c-body" href="#p-' + p.id + '"><span class="c-cat">' + esc(catName(p.cat)) + '</span><span class="c-name">' + esc(nm(p)) + '</span><span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
-      '<a class="c-ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '">' + esc(t("ask_price")) + "</a></article>";
+      (p.price ? '<span class="c-price" dir="ltr">' + esc(p.price) + "</span>" : '<a class="c-ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '">' + esc(t("ask_price")) + "</a>") + "</article>";
+  }
+  function offerCard(o) {
+    const p = o.pid && byId[o.pid];
+    const pic = o.img ? img(o.img) : p ? img(p.imgs[0]) : "";
+    const text = t("offer_hello") + "\n" + nm(o) + (o.price ? " · " + o.price : "") + (p ? "\n" + nm(p) + " · " + p.code : "");
+    return '<article class="offer"><div class="o-img">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy">' : "") + '<span class="o-tag">' + esc(t("offer_tag")) + "</span>" +
+      (o.price ? '<span class="o-price" dir="ltr">' + (o.was ? "<s>" + esc(o.was) + "</s>" : "") + esc(o.price) + "</span>" : "") + "</div>" +
+      '<div class="o-body"><h3>' + esc(nm(o)) + "</h3>" + ((lang === "ar" ? o.dar : o.den) ? "<p>" + esc(lang === "ar" ? o.dar : o.den) + "</p>" : "") +
+      '<div class="o-acts"><a class="btn black" target="_blank" rel="noopener" href="' + wa(text) + '">' + esc(t("order_offer")) + "</a>" + (p ? '<a class="see-all" href="#p-' + p.id + '">' + esc(t("view_piece")) + "</a>" : "") + "</div></div></article>";
   }
   function renderAll() {
     const first = (c) => PRODUCTS.find((x) => x.cat === c.id);
     const count = (c) => PRODUCTS.filter((x) => x.cat === c.id).length;
-    $("[data-catnav]").innerHTML = '<a href="#shop" data-c="">' + esc(t("all")) + "</a>" + CATS.map((c) => '<a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "</a>").join("") + '<a href="#visit" data-c="visit">' + esc(t("nav_visit")) + "</a>";
-    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(t("all")) + "</a></li>" + CATS.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") + '<li><a href="#visit">' + esc(t("nav_visit")) + "</a></li>";
+    $("[data-catnav]").innerHTML = '<a href="#shop" data-c="">' + esc(t("all")) + "</a>" + '<a href="#offers" data-c="offers" class="nav-offers">' + esc(t("nav_offers")) + "</a>" + CATS.map((c) => '<a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "</a>").join("") + '<a href="#visit" data-c="visit">' + esc(t("nav_visit")) + "</a>";
+    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(t("all")) + "</a></li><li><a href=\"#offers\">" + esc(t("nav_offers")) + "</a></li>" + CATS.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") + '<li><a href="#visit">' + esc(t("nav_visit")) + "</a></li>";
     $("[data-cats]").innerHTML = CATS.map((c) => '<a class="cat" href="#shop-' + c.id + '"><span class="cat-img"><img src="' + img(first(c).imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + "</b><small>" + count(c) + " " + esc(t("results")) + "</small></a>").join("");
     $("[data-side]").innerHTML = '<li><a href="#shop" data-c="">' + esc(t("all")) + "<span>" + PRODUCTS.length + "</span></a></li>" + CATS.map((c) => '<li><a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "<span>" + count(c) + "</span></a></li>").join("");
     $("[data-foot-cats]").innerHTML = CATS.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("");
     const pop = [["sofas", 0], ["bedrooms", 1], ["dining", 2], ["tv", 0], ["tables", 3], ["consoles", 1], ["storage", 0], ["sofas", 5], ["bedrooms", 4], ["dining", 5]];
-    $("[data-popular]").innerHTML = pop.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean).map(card).join("");
+    const feat = PRODUCTS.filter((p) => p.feat);
+    $("[data-popular]").innerHTML = (feat.length ? feat : pop.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean)).map(card).join("");
     const fresh = [["bedrooms", 6], ["sofas", 9], ["dining", 6], ["consoles", 6], ["tables", 6], ["storage", 6], ["tv", 4], ["sofas", 11]];
-    $("[data-featured]").innerHTML = fresh.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean).map(card).join("");
+    const isNew = PRODUCTS.filter((p) => p.fresh);
+    $("[data-featured]").innerHTML = (isNew.length ? isNew.slice(0, 8) : fresh.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean)).map(card).join("");
+    const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="btn outline" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
+    $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); });
     renderOrder();
   }
 
@@ -128,7 +147,7 @@
         '<div class="pdp-media">' + (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") +
         '<div class="main-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div></div>' +
         '<div class="pdp-info"><p class="p-cat">' + esc(catName(p.cat)) + '</p><h1 class="p-name">' + esc(nm(p)) + '</h1><p class="p-code" dir="ltr">' + esc(t("code")) + " " + esc(p.code) + "</p>" +
-        '<p class="p-price">' + esc(t("ask_price")) + "</p>" +
+        '<p class="p-price"' + (p.price ? ' dir="ltr"' : "") + ">" + esc(p.price || t("ask_price")) + "</p>" +
         (p.colors.length ? '<p class="lbl">' + esc(t("colour")) + ": <b>" + esc(nm(p.colors[colour])) + '</b></p><div class="swatches">' + p.colors.map((c, i) => '<button type="button" class="sw" data-col="' + i + '" aria-pressed="' + (i === colour) + '">' + esc(nm(c)) + "</button>").join("") + "</div>" : "") +
         '<p class="lbl">' + esc(t("qty")) + '</p><div class="buy"><div class="stepper"><button type="button" data-q="-1" aria-label="-">−</button><span>' + qty + '</span><button type="button" data-q="1" aria-label="+">+</button></div><button class="btn black grow" type="button" data-add-pdp>' + esc(t("add")) + "</button></div>" +
         '<a class="btn outline wide" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : "")) + '">' + esc(t("ask_price")) + "</a>" +
@@ -205,11 +224,11 @@
     let view = "home";
     if (h === "shop" || h.startsWith("shop-")) { view = "shop"; const c = h.startsWith("shop-") ? h.slice(5) : ""; if (c) { query = ""; top.value = ""; } shopCat = c; renderShop(); }
     else if (h.startsWith("p-") && byId[h.slice(2)]) { view = "product"; renderProduct(byId[h.slice(2)]); }
-    else if (h === "visit") view = "visit";
+    else if (h === "visit" || h === "offers") view = h;
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
-    const cur = view === "shop" ? shopCat : view === "product" ? byId[h.slice(2)].cat : view === "visit" ? "visit" : null;
+    const cur = view === "shop" ? shopCat : view === "product" ? byId[h.slice(2)].cat : view === "visit" || view === "offers" ? view : null;
     $$("[data-catnav] a").forEach((a) => a.setAttribute("aria-current", String(cur !== null && a.dataset.c === cur)));
-    document.title = (view === "product" ? nm(byId[h.slice(2)]) + " · " : view === "shop" ? (shopCat ? catName(shopCat) : t("all")) + " · " : "") + "Gallery Mohamad Al Zarif";
+    document.title = (view === "product" ? nm(byId[h.slice(2)]) + " · " : view === "shop" ? (shopCat ? catName(shopCat) : t("all")) + " · " : view === "offers" ? t("offers_t") + " · " : "") + "Gallery Mohamad Al Zarif";
     if (!(view === "shop" && query)) window.scrollTo(0, 0);
   }
   addEventListener("hashchange", route);

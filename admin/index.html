@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0b">
+<title>Al Zarif Admin</title>
+<link rel="icon" href="/assets/img/mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#0b0b0b;--panel:#151515;--panel-2:#1d1d1d;--ink:#f3f1ec;--muted:#9b968e;--line:rgba(255,255,255,.12);--gold:#c9a45a;--gold-hi:#dfbe78;--tile:#efede9;--ok:#4fb27e;--bad:#e0716b;
+  --f:"Jost","IBM Plex Sans Arabic",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);-webkit-font-smoothing:antialiased;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+[dir=rtl]{font-family:"IBM Plex Sans Arabic","Jost",sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.45em;padding:.7em 1.15em;border:1px solid transparent;font-weight:600;font-size:.9rem;white-space:nowrap;background:none}
+.btn-gold{background:var(--gold);color:#0b0b0b}.btn-gold:hover{background:var(--gold-hi)}
+.btn-line{border-color:var(--line)}.btn-line:hover{border-color:var(--ink)}
+.btn-danger{border-color:rgba(224,113,107,.45);color:var(--bad)}.btn-danger:hover{background:rgba(224,113,107,.1)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:.45em .8em;font-size:.82rem}
+.field{display:grid;gap:.35rem}
+.field label,.lbl{font-size:.8rem;font-weight:600;color:var(--ink)}
+.field label span,.lbl span{color:var(--muted);font-weight:400}
+.field small{color:var(--muted);font-size:.76rem}
+input[type=text],input[type=password],input[type=search],select,textarea{width:100%;border:1px solid var(--line);padding:.65rem .8rem;background:var(--panel-2);outline:0;font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical;min-height:80px}
+select option{background:#1d1d1d}
+.check{display:flex;align-items:center;gap:.6rem;font-size:.92rem}
+.check input{width:18px;height:18px;accent-color:var(--gold)}
+.top{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--line)}
+.top-in{max-width:1100px;margin:0 auto;padding:.7rem 16px;display:flex;align-items:center;gap:1rem}
+.brand{display:flex;align-items:center;gap:.7rem;font-weight:600;letter-spacing:.06em}
+.brand img{height:34px}
+.brand small{display:block;font-weight:400;letter-spacing:0;color:var(--muted);font-size:.75rem}
+.top .sp{flex:1}
+.top a,.top button.lnk{color:var(--ink);background:none;border:0;font-size:.88rem;text-decoration:none;padding:.4rem .3rem}
+.top a:hover,.top button.lnk:hover{color:var(--gold)}
+.login{min-height:calc(100vh - 60px);display:grid;place-items:center;padding:24px 16px}
+.card{background:var(--panel);border:1px solid var(--line);padding:1.6rem;width:min(400px,100%);display:grid;gap:1rem}
+.card h1{font-size:1.35rem;font-weight:500;color:var(--gold)}
+.err{color:var(--bad);font-size:.86rem}
+.main{max-width:1100px;margin:0 auto;padding:1.2rem 16px 5rem}
+.tabs{display:flex;gap:.3rem;border-bottom:1px solid var(--line);margin-bottom:1.2rem}
+.tabs button{background:none;border:0;padding:.8rem 1rem;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.tabs b{display:inline-grid;place-items:center;min-width:22px;height:20px;padding:0 6px;margin-inline-start:.4rem;border-radius:10px;background:var(--panel-2);font-size:.75rem}
+.bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}
+.bar input[type=search]{flex:1 1 220px}
+.bar select{flex:0 1 220px;width:auto}
+.stats{color:var(--muted);font-size:.86rem;margin-bottom:.7rem}
+.list{display:grid;gap:.5rem}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:.9rem;align-items:center;background:var(--panel);border:1px solid var(--line);padding:.55rem .7rem}
+.row .th{width:64px;aspect-ratio:1;background:var(--tile);overflow:hidden}
+.row .th img{width:100%;height:100%;object-fit:contain}
+.row .nm{font-weight:600;line-height:1.3}
+.row .nm .ar{font-family:"IBM Plex Sans Arabic",sans-serif;color:var(--muted);font-weight:500;margin-inline-start:.5rem}
+.row .meta{font-size:.8rem;color:var(--muted)}
+.tags{display:inline-flex;gap:.3rem;flex-wrap:wrap;margin-top:.25rem}
+.tag{font-size:.7rem;font-weight:600;padding:.1rem .5rem;background:var(--panel-2);color:var(--muted)}
+.tag.g{background:rgba(201,164,90,.15);color:var(--gold)}
+.row .acts{display:flex;gap:.35rem}
+.pager{display:flex;gap:.35rem;justify-content:center;margin-top:1.2rem;flex-wrap:wrap}
+.pager button{min-width:38px;height:38px;border:1px solid var(--line);background:none}
+.pager button.on{background:var(--gold);color:#0b0b0b;border-color:var(--gold)}
+.empty{text-align:center;color:var(--muted);padding:3rem 1rem;border:1px dashed var(--line)}
+.ed{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.7);display:grid;justify-items:end;grid-template-rows:minmax(0,1fr)}
+.ed-panel{background:var(--panel);width:min(720px,100%);height:100%;min-height:0;display:flex;flex-direction:column;border-inline-start:1px solid var(--line)}
+.ed-head{display:flex;align-items:center;gap:.8rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--line)}
+.ed-head h2{font-size:1.15rem;font-weight:500;color:var(--gold);flex:1}
+.x{border:1px solid var(--line);background:none;width:36px;height:36px;font-size:1.2rem;line-height:1}
+.ed-body{flex:1;min-height:0;overflow:auto;padding:1.1rem;display:grid;gap:1rem;align-content:start}
+.ed-foot{display:flex;gap:.6rem;padding:.8rem 1.1rem calc(.8rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);flex-wrap:wrap}
+.ed-foot .sp{flex:1}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.sec{border:1px solid var(--line);padding:.9rem;display:grid;gap:.8rem}
+.sec h3{font-size:.95rem;font-weight:600}
+.hint{font-size:.8rem;color:var(--muted);margin-top:-.4rem}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.ph{border:1px solid var(--line);background:var(--panel-2);display:grid}
+.ph .pv{position:relative;aspect-ratio:1;background:var(--tile)}
+.ph .pv img{width:100%;height:100%;object-fit:contain}
+.ph .b{position:absolute;inset-inline-start:.35rem;top:.35rem;background:#0b0b0b;color:var(--gold);font-size:.66rem;font-weight:700;padding:.1rem .4rem}
+.ph .n{position:absolute;inset-inline-end:.35rem;top:.35rem;background:var(--ok);color:#0b0b0b;font-size:.66rem;font-weight:700;padding:.1rem .4rem}
+.ph .pf{padding:.5rem;display:grid;gap:.4rem}
+.ph .pf input{padding:.4rem .55rem;font-size:14px}
+.ph .pb{display:flex;gap:.25rem}
+.ph .pb button{flex:1;border:1px solid var(--line);background:none;height:30px;color:var(--muted)}
+.ph .pb button:hover{color:var(--gold);border-color:var(--gold)}
+.add-ph{border:1px dashed rgba(201,164,90,.5);display:grid;place-items:center;text-align:center;color:var(--muted);font-weight:600;font-size:.85rem;min-height:150px;padding:1rem;cursor:pointer}
+.add-ph:hover{color:var(--gold)}
+.add-ph input{display:none}
+.busy{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center}
+.busy .card{text-align:center;justify-items:center}
+.spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dlg{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;background:var(--ink);color:#0b0b0b;padding:.75rem 1.1rem;font-size:.9rem;max-width:calc(100% - 32px)}
+.toast.ok{background:var(--gold)}
+.note{background:rgba(79,178,126,.12);color:var(--ok);padding:.7rem .9rem;font-size:.86rem;margin-bottom:1rem}
+@media (max-width:640px){.row{grid-template-columns:56px 1fr;align-items:start}.row .th{width:56px}.row .acts{grid-column:1/-1;justify-content:flex-end}.g2{grid-template-columns:1fr}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.bar select{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><img src="/assets/img/mark.svg" alt=""><div>AL ZARIF<small>لوحة التحكم · Admin</small></div></div>
+  <span class="sp"></span>
+  <a href="/" target="_blank" rel="noopener">View site · الموقع</a>
+  <button class="lnk" id="pwBtn" hidden>Password</button>
+  <button class="lnk" id="logout" hidden>Log out</button>
+</div></header>
+
+<section class="login" id="loginView">
+  <form class="card" id="loginForm">
+    <h1>Admin login <span dir="rtl" style="color:var(--muted);font-size:1rem">· تسجيل الدخول</span></h1>
+    <p style="color:var(--muted);font-size:.9rem">Manage products and weekly offers on the Gallery Mohamad Al Zarif website.</p>
+    <div class="field"><label for="pw">Password <span>· كلمة السر</span></label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <p class="err" id="loginErr" hidden></p>
+    <button class="btn btn-gold" type="submit" id="loginBtn">Log in</button>
+  </form>
+</section>
+
+<section class="login" id="setupView" hidden>
+  <form class="card" id="setupForm" novalidate>
+    <h1>Create your password</h1>
+    <p style="color:var(--muted);font-size:.9rem">This replaces the setup code. It's stored scrambled, so nobody can read it, not even the developer.</p>
+    <div class="field"><label for="sNew">New password</label><input id="sNew" type="password" autocomplete="new-password" minlength="8"><small>At least 8 characters.</small></div>
+    <div class="field"><label for="sNew2">Type it again</label><input id="sNew2" type="password" autocomplete="new-password"></div>
+    <p class="err" id="setupErr" hidden></p>
+    <button class="btn btn-gold" type="submit" id="setupBtn">Save my password</button>
+  </form>
+</section>
+
+<main class="main" id="appView" hidden>
+  <div class="note" id="pendingNote" hidden>Saved. The website updates in about a minute. · تم الحفظ، الموقع بيتحدّث خلال دقيقة.</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="products">Products · المنتجات<b id="nP">0</b></button>
+    <button role="tab" aria-selected="false" data-tab="offers">Weekly offers · عروض الأسبوع<b id="nO">0</b></button>
+  </div>
+
+  <section id="tabProducts">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search name or code · فتّش…" aria-label="Search products">
+      <select id="fCat" aria-label="Category"></select>
+      <button class="btn btn-gold" id="addBtn">+ Add product</button>
+    </div>
+    <p class="stats" id="stats"></p>
+    <div class="list" id="list"></div>
+    <nav class="pager" id="pager"></nav>
+  </section>
+
+  <section id="tabOffers" hidden>
+    <div class="bar"><p class="stats" style="margin:0;flex:1">Offers show on the home page and under "عروض الأسبوع". With none, the site shows a "no offers this week" message.</p><button class="btn btn-gold" id="addOffer">+ Add offer</button></div>
+    <div class="list" id="olist"></div>
+  </section>
+</main>
+
+<!-- Product editor -->
+<div class="ed" id="editor" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <div class="ed-panel">
+    <div class="ed-head"><h2 id="edTitle">Edit product</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+    <form class="ed-body" id="edForm" novalidate>
+      <div class="g2">
+        <div class="field"><label for="eAr">Name in Arabic <span>· الاسم بالعربي</span></label><input type="text" id="eAr" dir="rtl" placeholder="مثلًا: كنبة زاوية ميلانو"></div>
+        <div class="field"><label for="eEn">Name in English</label><input type="text" id="eEn" placeholder="e.g. Milano Corner Sofa"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label for="eCat">Category <span>· القسم</span></label><select id="eCat"></select></div>
+        <div class="field"><label for="eCode">Code / model <span>· الكود</span></label><input type="text" id="eCode" placeholder="e.g. MZ-120"></div>
+      </div>
+      <div class="field"><label for="ePrice">Price <span>· السعر (optional)</span></label><input type="text" id="ePrice" placeholder="e.g. 650$  ·  leave empty to show “Ask for the price”"></div>
+      <div class="sec">
+        <h3>Photos <span style="color:var(--muted);font-weight:400">· الصور</span></h3>
+        <p class="hint">The first photo is the main one. Give a photo a colour name (Arabic and English) to make it a colour option.</p>
+        <div class="photos" id="ePhotos"></div>
+      </div>
+      <div class="sec">
+        <label class="check"><input type="checkbox" id="eFeat"> Show in “Most wanted · الأكثر طلبًا”</label>
+        <label class="check"><input type="checkbox" id="eFresh"> Show in “New in · وصل حديثًا”</label>
+        <label class="check"><input type="checkbox" id="eHide"> Hide from the website (keep as draft) · إخفاء</label>
+      </div>
+      <p class="err" id="edErr" hidden></p>
+    </form>
+    <div class="ed-foot">
+      <button class="btn btn-danger" type="button" id="edDelete">Delete</button><span class="sp"></span>
+      <button class="btn btn-line" type="button" data-close>Cancel</button><button class="btn btn-gold" type="button" id="edSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Offer editor -->
+<div class="ed" id="oEditor" hidden role="dialog" aria-modal="true" aria-labelledby="oTitle">
+  <div class="ed-panel">
+    <div class="ed-head"><h2 id="oTitle">Edit offer</h2><button class="x" type="button" data-close aria-label="Close">&times;</button></div>
+    <form class="ed-body" novalidate>
+      <div class="g2">
+        <div class="field"><label for="oAr">Title in Arabic <span>· العنوان بالعربي</span></label><input type="text" id="oAr" dir="rtl" placeholder="مثلًا: خزانة ١٢ درفة خشب لاميكا"></div>
+        <div class="field"><label for="oEn">Title in English</label><input type="text" id="oEn" placeholder="e.g. 12-door laminate wardrobe"></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label for="oDar">Details in Arabic <span>· تفاصيل</span></label><textarea id="oDar" dir="rtl" placeholder="لحق حالك، الكمية محدودة"></textarea></div>
+        <div class="field"><label for="oDen">Details in English</label><textarea id="oDen" placeholder="Limited quantity"></textarea></div>
+      </div>
+      <div class="g2">
+        <div class="field"><label for="oPrice">Offer price <span>· سعر العرض</span></label><input type="text" id="oPrice" placeholder="e.g. 650$"></div>
+        <div class="field"><label for="oWas">Old price <span>· السعر القديم (optional)</span></label><input type="text" id="oWas" placeholder="e.g. 850$"></div>
+      </div>
+      <div class="field"><label for="oPid">Linked product <span>· المنتج (optional)</span></label><select id="oPid"></select><small>Links the offer to a product page and uses its photo if you don't add one.</small></div>
+      <div class="sec">
+        <h3>Offer photo <span style="color:var(--muted);font-weight:400">· صورة العرض</span></h3>
+        <div class="photos" id="oPhoto"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="oHide"> Pause this offer (hide from the website) · إيقاف</label>
+      <p class="err" id="oErr" hidden></p>
+    </form>
+    <div class="ed-foot">
+      <button class="btn btn-danger" type="button" id="oDelete">Delete</button><span class="sp"></span>
+      <button class="btn btn-line" type="button" data-close>Cancel</button><button class="btn btn-gold" type="button" id="oSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="dlg" id="confirmDlg" hidden role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="card"><h1 id="cfTitle" style="font-size:1.15rem">Delete?</h1><p id="cfText" style="color:var(--muted)"></p>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end"><button class="btn btn-line" type="button" id="cfNo">Cancel</button><button class="btn btn-gold" type="button" id="cfYes">Delete</button></div></div>
+</div>
+<div class="dlg" id="pwDlg" hidden role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+  <form class="card" id="pwForm" novalidate>
+    <h1 id="pwTitle" style="font-size:1.15rem">Change password</h1>
+    <div class="field"><label for="cCur">Current password</label><input id="cCur" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="cNew">New password</label><input id="cNew" type="password" autocomplete="new-password"><small>At least 8 characters. Other logged-in devices will be logged out.</small></div>
+    <div class="field"><label for="cNew2">Type it again</label><input id="cNew2" type="password" autocomplete="new-password"></div>
+    <p class="err" id="pwErr" hidden></p>
+    <div style="display:flex;gap:.6rem;justify-content:flex-end"><button class="btn btn-line" type="button" id="pwCancel">Cancel</button><button class="btn btn-gold" type="submit" id="pwSave">Change password</button></div>
+  </form>
+</div>
+<div class="busy" id="busy" hidden><div class="card"><div class="spin"></div><p id="busyText">Saving…</p></div></div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+/* Gallery Mohamad Al Zarif admin. Talks to /api/admin, which commits assets/js/data.js (and photos) to GitHub. */
+const API = "/api/admin", PER_PAGE = 40;
+let TOKEN = "", SETUP = "", DATA = null, VERSION = null, page = 1;
+let ed = null, oed = null;            // product / offer being edited
+const fresh = {};                     // just-uploaded photos: file -> data URL (not deployed yet)
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+const fileOf = (f, s) => /\.(webp|jpe?g)$/i.test(f) ? (s ? f.replace(/(\.[a-z]+)$/i, "-s$1") : f) : f + (s ? "-s.webp" : ".webp");
+const imgUrl = (f, s) => fresh[fileOf(f, s)] || "/assets/products/" + fileOf(f, s);
+const slug = s => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "item";
+const rid = () => Date.now().toString(36).slice(-5) + Math.random().toString(36).slice(2, 5);
+const catName = id => { const c = DATA.cats.find(x => x.id === id); return c ? c.en + " · " + c.ar : id; };
+const pname = p => p.en || p.ar;
+
+function toast(msg, ok) { const t = $("toast"); t.textContent = msg; t.className = "toast" + (ok ? " ok" : ""); t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 3800); }
+function busy(text) { $("busyText").textContent = text; $("busy").hidden = !text; }
+async function call(action, extra = {}) {
+  let r;
+  try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action, token: TOKEN, ...extra }) }); }
+  catch (_) { throw new Error("No connection. Check your internet and try again."); }
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (!r.ok || !j.ok) {
+    const e = new Error(j.error || `Error ${r.status}`); e.status = r.status;
+    if (action !== "login" && action !== "setPassword" && (r.status === 401 || r.status === 403)) { saveToken(""); setTimeout(() => { closeAll(); show("login"); }, 1500); }
+    throw e;
+  }
+  return j;
+}
+
+/* ---------- login ---------- */
+const saveToken = t => { TOKEN = t; try { t ? sessionStorage.setItem("mz-admin-token", t) : sessionStorage.removeItem("mz-admin-token"); } catch (_) {} };
+function show(v) { $("loginView").hidden = v !== "login"; $("setupView").hidden = v !== "setup"; $("appView").hidden = v !== "app"; $("logout").hidden = $("pwBtn").hidden = v !== "app"; }
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault(); const pw = $("pw").value; $("loginErr").hidden = true; $("loginBtn").disabled = true;
+  try { const j = await call("login", { password: pw }); $("pw").value = ""; if (j.setup) { SETUP = pw; show("setup"); setTimeout(() => $("sNew").focus(), 50); return; } saveToken(j.token); await start(); }
+  catch (err) { $("loginErr").textContent = err.message; $("loginErr").hidden = false; }
+  finally { $("loginBtn").disabled = false; }
+});
+$("setupForm").addEventListener("submit", async e => {
+  e.preventDefault(); const a = $("sNew").value, b = $("sNew2").value, err = $("setupErr"); err.hidden = true;
+  if (a.length < 8) { err.textContent = "Use at least 8 characters."; err.hidden = false; return; }
+  if (a !== b) { err.textContent = "The two passwords don't match."; err.hidden = false; return; }
+  $("setupBtn").disabled = true;
+  try { const j = await call("setPassword", { current: SETUP, next: a }); SETUP = ""; $("setupForm").reset(); saveToken(j.token); await start(); toast("Password saved. Use it from now on.", true); }
+  catch (e2) { err.textContent = e2.message; err.hidden = false; } finally { $("setupBtn").disabled = false; }
+});
+$("logout").addEventListener("click", () => { saveToken(""); location.reload(); });
+$("pwBtn").addEventListener("click", () => { $("pwErr").hidden = true; $("pwDlg").hidden = false; setTimeout(() => $("cCur").focus(), 50); });
+$("pwCancel").addEventListener("click", () => { $("pwDlg").hidden = true; $("pwForm").reset(); });
+$("pwForm").addEventListener("submit", async e => {
+  e.preventDefault(); const cur = $("cCur").value, a = $("cNew").value, b = $("cNew2").value, err = $("pwErr"); err.hidden = true;
+  if (a.length < 8) { err.textContent = "Use at least 8 characters."; err.hidden = false; return; }
+  if (a !== b) { err.textContent = "The two new passwords don't match."; err.hidden = false; return; }
+  $("pwSave").disabled = true;
+  try { const j = await call("setPassword", { current: cur, next: a }); saveToken(j.token); $("pwDlg").hidden = true; $("pwForm").reset(); toast("Password changed.", true); }
+  catch (e2) { err.textContent = e2.message; err.hidden = false; } finally { $("pwSave").disabled = false; }
+});
+
+async function start() {
+  busy("Loading…");
+  try {
+    const j = await call("load"); DATA = j.data; VERSION = j.version; DATA.offers = DATA.offers || [];
+    const opts = DATA.cats.map(c => `<option value="${c.id}">${esc(c.en)} · ${esc(c.ar)}</option>`).join("");
+    $("fCat").innerHTML = `<option value="">All categories · كل الأقسام</option>` + opts; $("eCat").innerHTML = opts;
+    show("app"); renderList(); renderOffers();
+  } catch (err) { if (err.status === 401 || err.status === 403) { saveToken(""); show("login"); } toast(err.message); }
+  finally { busy(""); }
+}
+document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
+  $("tabProducts").hidden = b.dataset.tab !== "products"; $("tabOffers").hidden = b.dataset.tab !== "offers";
+}));
+
+/* ---------- products list ---------- */
+function filtered() {
+  const q = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean), f = $("fCat").value;
+  return DATA.products.filter(p => (!f || p.cat === f) && (!q.length || q.every(t => (p.en + " " + p.ar + " " + p.code + " " + p.id).toLowerCase().includes(t))));
+}
+function renderList() {
+  const list = filtered(), pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
+  if (page > pages) page = pages;
+  const hidden = DATA.products.filter(p => p.hide).length;
+  $("nP").textContent = DATA.products.length;
+  $("stats").textContent = `${list.length} of ${DATA.products.length} products${hidden ? ` · ${hidden} hidden` : ""}`;
+  $("list").innerHTML = list.length ? list.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(p => `<div class="row">
+    <div class="th"><img src="${imgUrl(p.imgs[0], 1)}" alt="" loading="lazy"></div>
+    <div><div class="nm">${esc(p.en)}<span class="ar" dir="rtl">${esc(p.ar)}</span></div>
+      <div class="meta">${esc(p.code || "No code")} · ${esc(catName(p.cat))} · ${p.imgs.length} photo${p.imgs.length === 1 ? "" : "s"}${p.price ? " · " + esc(p.price) : ""}</div>
+      ${p.feat || p.fresh || p.hide ? `<div class="tags">${p.feat ? `<span class="tag g">Most wanted</span>` : ""}${p.fresh ? `<span class="tag g">New in</span>` : ""}${p.hide ? `<span class="tag">Hidden</span>` : ""}</div>` : ""}</div>
+    <div class="acts"><button class="btn btn-line sm" data-edit="${p.id}">Edit</button><button class="btn btn-danger sm" data-del="${p.id}">Delete</button></div></div>`).join("") : `<div class="empty">No products match.</div>`;
+  $("pager").innerHTML = pages > 1 ? Array.from({ length: pages }, (_, i) => i + 1).map(n => `<button class="${n === page ? "on" : ""}" data-pg="${n}">${n}</button>`).join("") : "";
+}
+let qT; $("q").addEventListener("input", () => { clearTimeout(qT); qT = setTimeout(() => { page = 1; renderList(); }, 150); });
+$("fCat").addEventListener("change", () => { page = 1; renderList(); });
+$("addBtn").addEventListener("click", () => openEditor(null));
+$("list").addEventListener("click", e => {
+  const b = e.target.closest("[data-edit],[data-del]"); if (!b) return;
+  const p = DATA.products.find(x => x.id === (b.dataset.edit || b.dataset.del)); if (!p) return;
+  b.dataset.edit ? openEditor(p) : askDelete("product", p);
+});
+$("pager").addEventListener("click", e => { const b = e.target.closest("[data-pg]"); if (b) { page = +b.dataset.pg; renderList(); scrollTo(0, 0); } });
+
+/* ---------- photos (shared) ---------- */
+async function loadBitmap(file) {
+  if ("createImageBitmap" in window) { try { return await createImageBitmap(file, { imageOrientation: "from-image" }); } catch (_) {} }
+  return await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("This photo format can't be read here. Try a JPG or PNG.")); im.src = URL.createObjectURL(file); });
+}
+function encode(src, max, q) {
+  const k = Math.min(1, max / Math.max(src.width, src.height)), c = document.createElement("canvas");
+  c.width = Math.round(src.width * k); c.height = Math.round(src.height * k);
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingQuality = "high"; x.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise(res => c.toBlob(b => (b && b.type === "image/webp") ? res(b) : c.toBlob(j => res(j), "image/jpeg", q), "image/webp", q));
+}
+async function prepPhotos(files) {
+  const out = [];
+  busy(`Preparing ${files.length} photo${files.length === 1 ? "" : "s"}…`);
+  try { for (const f of files) { const bmp = await loadBitmap(f); const blobBig = await encode(bmp, 1200, .82), blobSmall = await encode(bmp, 520, .78);
+    out.push({ file: null, ar: "", en: "", blobBig, blobSmall, ext: blobBig.type === "image/webp" ? "webp" : "jpg", preview: URL.createObjectURL(blobSmall), isNew: true }); } }
+  catch (err) { toast(err.message || "Couldn't read that photo."); } finally { busy(""); }
+  return out;
+}
+const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(blob); });
+const toURL = blob => new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(blob); });
+async function uploadNew(photos, prefix, images) {
+  const news = photos.filter(ph => ph.isNew);
+  for (let k = 0; k < news.length; k++) {
+    const ph = news[k]; busy(`Uploading photo ${k + 1} of ${news.length}…`);
+    const base = `${prefix}-${rid()}`, big = base + (ph.ext === "webp" ? ".webp" : ".jpg"), sm = base + (ph.ext === "webp" ? "-s.webp" : "-s.jpg");
+    for (const [fname, blob] of [[big, ph.blobBig], [sm, ph.blobSmall]]) {
+      const up = await call("upload", { name: fname, b64: await toB64(blob) });
+      images.push({ path: up.path, sha: up.sha }); fresh[fname] = await toURL(blob);
+    }
+    ph.file = ph.ext === "webp" ? base : big; ph.isNew = false;
+  }
+}
+function usedFiles(products, offers) {
+  const s = new Set(), add = f => { s.add("assets/products/" + fileOf(f, 0)); s.add("assets/products/" + fileOf(f, 1)); };
+  products.forEach(p => p.imgs.forEach(add)); offers.forEach(o => o.img && add(o.img));
+  return s;
+}
+async function commit(products, offers, images, message) {
+  const before = usedFiles(DATA.products, DATA.offers), after = usedFiles(products, offers);
+  const remove = [...before].filter(f => !after.has(f));
+  const j = await call("save", { data: { cats: DATA.cats, products, offers }, version: VERSION, images, remove, message });
+  DATA.products = products; DATA.offers = offers; VERSION = j.version;
+  $("pendingNote").hidden = false; clearTimeout(commit.t); commit.t = setTimeout(() => $("pendingNote").hidden = true, 90000);
+}
+
+/* ---------- product editor ---------- */
+function openEditor(p) {
+  ed = { p, isNew: !p, photos: [] };
+  if (p) { const col = {}; (p.colors || []).forEach(c => col[c.i] = c); ed.photos = p.imgs.map((f, i) => ({ file: f, ar: col[i] ? col[i].ar : "", en: col[i] ? col[i].en : "" })); }
+  $("edTitle").textContent = p ? "Edit product · تعديل" : "Add product · منتج جديد";
+  $("eAr").value = p ? p.ar : ""; $("eEn").value = p ? p.en : ""; $("eCode").value = p ? p.code || "" : ""; $("ePrice").value = p ? p.price || "" : "";
+  $("eCat").value = p ? p.cat : ($("fCat").value || DATA.cats[0].id);
+  $("eFeat").checked = !!(p && p.feat); $("eFresh").checked = p ? !!p.fresh : true; $("eHide").checked = !!(p && p.hide);
+  $("edDelete").hidden = !p; $("edErr").hidden = true; renderPhotos();
+  $("editor").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("eAr").focus(), 50);
+}
+function closeAll() {
+  [ed, oed].forEach(x => x && x.photos.forEach(ph => ph.preview && URL.revokeObjectURL(ph.preview)));
+  ed = oed = null; $("editor").hidden = $("oEditor").hidden = true; document.body.style.overflow = "";
+}
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeAll));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("confirmDlg").hidden) closeAll(); });
+function renderPhotos() {
+  $("ePhotos").innerHTML = ed.photos.map((ph, i) => `<div class="ph">
+    <div class="pv"><img src="${ph.preview || imgUrl(ph.file, 1)}" alt="">${i === 0 ? `<span class="b">MAIN</span>` : ""}${ph.isNew ? `<span class="n">NEW</span>` : ""}</div>
+    <div class="pf"><input type="text" dir="rtl" placeholder="اللون (اختياري)" value="${esc(ph.ar)}" data-ar="${i}" aria-label="Colour in Arabic"><input type="text" placeholder="Colour (optional)" value="${esc(ph.en)}" data-en="${i}" aria-label="Colour in English">
+      <div class="pb"><button type="button" data-mv="${i}" data-d="-1" ${i === 0 ? "disabled" : ""} aria-label="Move earlier">◀</button><button type="button" data-mv="${i}" data-d="1" ${i === ed.photos.length - 1 ? "disabled" : ""} aria-label="Move later">▶</button><button type="button" data-rm="${i}" aria-label="Remove photo">✕</button></div></div></div>`).join("") +
+    `<label class="add-ph"><input type="file" accept="image/*" multiple id="phInput"><span>+ Add photos · زيد صور<br><small style="font-weight:400">JPG, PNG, WebP or HEIC</small></span></label>`;
+  $("phInput").addEventListener("change", async e => { ed.photos.push(...await prepPhotos([...e.target.files])); renderPhotos(); });
+}
+$("ePhotos").addEventListener("input", e => { const t = e.target; if (t.dataset.ar !== undefined) ed.photos[+t.dataset.ar].ar = t.value; if (t.dataset.en !== undefined) ed.photos[+t.dataset.en].en = t.value; });
+$("ePhotos").addEventListener("click", e => {
+  const mv = e.target.closest("[data-mv]"), rm = e.target.closest("[data-rm]");
+  if (mv) { const i = +mv.dataset.mv, j = i + +mv.dataset.d; [ed.photos[i], ed.photos[j]] = [ed.photos[j], ed.photos[i]]; renderPhotos(); }
+  if (rm) { const ph = ed.photos.splice(+rm.dataset.rm, 1)[0]; ph.preview && URL.revokeObjectURL(ph.preview); renderPhotos(); }
+});
+function showErr(id, msg) { $(id).textContent = msg; $(id).hidden = false; $(id).scrollIntoView({ block: "nearest" }); }
+$("edSave").addEventListener("click", async () => {
+  const ar = $("eAr").value.trim(), en = $("eEn").value.trim();
+  if (!ar && !en) return showErr("edErr", "Please enter a name (Arabic or English).");
+  if (!ed.photos.length) return showErr("edErr", "Please add at least one photo.");
+  const old = ed.p, isNew = ed.isNew, p = isNew ? { id: "mz-" + slug(en || "item") + "-" + rid() } : { ...old };
+  p.ar = ar || en; p.en = en || ar; p.code = $("eCode").value.trim(); p.cat = $("eCat").value;
+  const price = $("ePrice").value.trim(); price ? p.price = price : delete p.price;
+  $("eFeat").checked ? p.feat = 1 : delete p.feat; $("eFresh").checked ? p.fresh = 1 : delete p.fresh; $("eHide").checked ? p.hide = 1 : delete p.hide;
+  $("edSave").disabled = true; const images = [];
+  try {
+    await uploadNew(ed.photos, "u-" + slug(en || "item"), images);
+    p.imgs = ed.photos.map(ph => ph.file);
+    p.colors = ed.photos.map((ph, i) => ({ ar: ph.ar.trim() || ph.en.trim(), en: ph.en.trim() || ph.ar.trim(), i })).filter(c => c.ar);
+    let products = DATA.products.slice();
+    if (isNew) products.unshift(p); else products = products.map(x => x.id === old.id ? p : x);
+    busy("Saving…"); await commit(products, DATA.offers, images, `${isNew ? "Add" : "Edit"} ${pname(p)}`);
+    closeAll(); renderList(); renderOffers(); toast(`${pname(p)} saved. Live in about a minute.`, true);
+  } catch (err) { showErr("edErr", err.status === 409 ? err.message : "Couldn't save: " + err.message); }
+  finally { busy(""); $("edSave").disabled = false; }
+});
+$("edDelete").addEventListener("click", () => ed && ed.p && askDelete("product", ed.p));
+
+/* ---------- weekly offers ---------- */
+function renderOffers() {
+  $("nO").textContent = DATA.offers.filter(o => !o.hide).length;
+  $("olist").innerHTML = DATA.offers.length ? DATA.offers.map((o, i) => {
+    const p = o.pid && DATA.products.find(x => x.id === o.pid), pic = o.img || (p && p.imgs[0]);
+    return `<div class="row"><div class="th">${pic ? `<img src="${imgUrl(pic, 1)}" alt="">` : ""}</div>
+      <div><div class="nm">${esc(o.en)}<span class="ar" dir="rtl">${esc(o.ar)}</span></div>
+        <div class="meta">${o.price ? esc(o.price) : "No price"}${o.was ? " (was " + esc(o.was) + ")" : ""}${p ? " · " + esc(pname(p)) : ""}</div>
+        ${o.hide ? `<div class="tags"><span class="tag">Paused</span></div>` : ""}</div>
+      <div class="acts"><button class="btn btn-line sm" data-oup="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn btn-line sm" data-oedit="${o.id}">Edit</button><button class="btn btn-danger sm" data-odel="${o.id}">Delete</button></div></div>`;
+  }).join("") : `<div class="empty">No weekly offers yet. The website shows “ما في عروض هالأسبوع بعد”.<br><br><button class="btn btn-gold" type="button" onclick="openOffer(null)">+ Add the first offer</button></div>`;
+}
+$("addOffer").addEventListener("click", () => openOffer(null));
+$("olist").addEventListener("click", async e => {
+  const up = e.target.closest("[data-oup]"), b = e.target.closest("[data-oedit],[data-odel]");
+  if (up) { const i = +up.dataset.oup, offers = DATA.offers.slice(); [offers[i - 1], offers[i]] = [offers[i], offers[i - 1]];
+    busy("Saving…"); try { await commit(DATA.products, offers, [], "Reorder weekly offers"); renderOffers(); } catch (err) { toast(err.message); } finally { busy(""); } return; }
+  if (!b) return; const o = DATA.offers.find(x => x.id === (b.dataset.oedit || b.dataset.odel)); if (!o) return;
+  b.dataset.oedit ? openOffer(o) : askDelete("offer", o);
+});
+function openOffer(o) {
+  oed = { o, isNew: !o, photos: o && o.img ? [{ file: o.img, ar: "", en: "" }] : [] };
+  $("oTitle").textContent = o ? "Edit offer · تعديل العرض" : "New weekly offer · عرض جديد";
+  $("oAr").value = o ? o.ar : ""; $("oEn").value = o ? o.en : ""; $("oDar").value = o ? o.dar || "" : ""; $("oDen").value = o ? o.den || "" : "";
+  $("oPrice").value = o ? o.price || "" : ""; $("oWas").value = o ? o.was || "" : ""; $("oHide").checked = !!(o && o.hide);
+  $("oPid").innerHTML = `<option value="">None · بدون</option>` + DATA.products.map(p => `<option value="${p.id}">${esc(pname(p))} · ${esc(p.code || "")}</option>`).join("");
+  $("oPid").value = o && o.pid ? o.pid : "";
+  $("oDelete").hidden = !o; $("oErr").hidden = true; renderOfferPhoto();
+  $("oEditor").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("oAr").focus(), 50);
+}
+function renderOfferPhoto() {
+  const ph = oed.photos[0];
+  $("oPhoto").innerHTML = (ph ? `<div class="ph"><div class="pv"><img src="${ph.preview || imgUrl(ph.file, 1)}" alt="">${ph.isNew ? `<span class="n">NEW</span>` : ""}</div><div class="pf"><div class="pb"><button type="button" id="oRm">✕ Remove</button></div></div></div>` : "") +
+    `<label class="add-ph"><input type="file" accept="image/*" id="oInput"><span>${ph ? "Replace photo" : "+ Add photo · زيد صورة"}<br><small style="font-weight:400">Optional if a product is linked</small></span></label>`;
+  $("oInput").addEventListener("change", async e => { const got = await prepPhotos([...e.target.files].slice(0, 1)); if (got.length) { oed.photos = got; renderOfferPhoto(); } });
+  if (ph) $("oRm").addEventListener("click", () => { oed.photos = []; renderOfferPhoto(); });
+}
+$("oSave").addEventListener("click", async () => {
+  const ar = $("oAr").value.trim(), en = $("oEn").value.trim(), pid = $("oPid").value;
+  if (!ar && !en) return showErr("oErr", "Please enter a title (Arabic or English).");
+  if (!oed.photos.length && !pid) return showErr("oErr", "Add a photo or link a product.");
+  const old = oed.o, isNew = oed.isNew, o = isNew ? { id: "of-" + rid() } : { ...old };
+  o.ar = ar || en; o.en = en || ar;
+  const set = (k, v) => v ? o[k] = v : delete o[k];
+  set("dar", $("oDar").value.trim()); set("den", $("oDen").value.trim()); set("price", $("oPrice").value.trim()); set("was", $("oWas").value.trim()); set("pid", pid);
+  $("oHide").checked ? o.hide = 1 : delete o.hide;
+  $("oSave").disabled = true; const images = [];
+  try {
+    await uploadNew(oed.photos, "o-" + slug(en || "offer"), images);
+    oed.photos.length ? o.img = oed.photos[0].file : delete o.img;
+    let offers = DATA.offers.slice(); if (isNew) offers.unshift(o); else offers = offers.map(x => x.id === old.id ? o : x);
+    busy("Saving…"); await commit(DATA.products, offers, images, `${isNew ? "Add" : "Edit"} offer ${o.en}`);
+    closeAll(); renderOffers(); toast("Offer saved. Live in about a minute.", true);
+  } catch (err) { showErr("oErr", err.status === 409 ? err.message : "Couldn't save: " + err.message); }
+  finally { busy(""); $("oSave").disabled = false; }
+});
+$("oDelete").addEventListener("click", () => oed && oed.o && askDelete("offer", oed.o));
+
+/* ---------- delete ---------- */
+let pending = null;
+function askDelete(kind, x) {
+  pending = { kind, x };
+  const linked = kind === "product" ? DATA.offers.filter(o => o.pid === x.id).length : 0;
+  $("cfTitle").textContent = kind === "product" ? "Delete product?" : "Delete offer?";
+  $("cfText").textContent = `"${pname(x)}" will be removed from the website${kind === "product" ? ", along with its photos" : ""}.${linked ? ` ${linked} offer${linked > 1 ? "s" : ""} linked to it will be unlinked (or removed, if it had no photo of its own).` : ""}`;
+  $("confirmDlg").hidden = false;
+}
+$("cfNo").addEventListener("click", () => { $("confirmDlg").hidden = true; pending = null; });
+$("cfYes").addEventListener("click", async () => {
+  const d = pending; $("confirmDlg").hidden = true; if (!d) return; busy("Deleting…");
+  try {
+    if (d.kind === "product") await commit(DATA.products.filter(p => p.id !== d.x.id), DATA.offers.map(o => { if (o.pid !== d.x.id) return o; const c = { ...o }; delete c.pid; return c; }).filter(o => o.img || o.pid), [], `Delete ${pname(d.x)}`);
+    else await commit(DATA.products, DATA.offers.filter(o => o.id !== d.x.id), [], `Delete offer ${pname(d.x)}`);
+    closeAll(); renderList(); renderOffers(); toast(`${pname(d.x)} deleted.`, true);
+  } catch (err) { toast("Couldn't delete: " + err.message); } finally { busy(""); pending = null; }
+});
+
+try { TOKEN = sessionStorage.getItem("mz-admin-token") || ""; } catch (_) {}
+if (TOKEN) start();
+</script>
+</body>
+</html>
