@@ -8,6 +8,7 @@
   const D = window.MZ_DATA || { cats: [], products: [], offers: [] };
   const CATS = D.cats, PRODUCTS = D.products.filter((p) => !p.hide), OFFERS = (D.offers || []).filter((o) => !o.hide);
   const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+  const ACTIVE = () => CATS.filter((c) => PRODUCTS.some((p) => p.cat === c.id)); /* only categories that have pieces */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -21,10 +22,10 @@
     nav_home: ["الرئيسية", "Home"], nav_visit: ["زورونا", "Visit us"], all: ["كل المفروشات", "All furniture"],
     search_ph: ["فتّش عن قطعة أو كود…", "Search a piece or code…"], order_title: ["طلبي", "My order"],
     s1_k: ["من داخل المعرض", "Inside the gallery"], s1_t: ["صالونات بتحكي فخامة", "Salons that speak luxury"],
-    s2_k: ["غرف النوم", "Bedrooms"], s2_t: ["نومة مرتاحة بأحلى تصميم", "Rest easy, in style"],
-    s3_k: ["السفرة", "Dining"], s3_t: ["طاولة تجمع العيلة", "A table for the whole family"],
+    s2_k: ["كنب زاوية", "Corner sofas"], s2_t: ["قعدة بالنهار، سرير بالليل", "A sofa by day, a bed by night"],
+    s3_k: ["زورونا", "Visit us"], s3_t: ["شوف القطع على الطبيعة", "See every piece for real"], visit_cta: ["خطّط زيارتك", "Plan your visit"],
     shop_now: ["تسوّق الآن", "Shop now"], by_cat: ["تسوّق حسب القسم", "Shop by category"], popular: ["الأكثر طلبًا", "Most wanted"],
-    see_all: ["شوف الكل", "View all"], new_in: ["وصل حديثًا", "New in"], promo1_t: ["غرف النوم", "Bedrooms"], promo2_t: ["طاولات السفرة", "Dining tables"], promo_cta: ["اكتشف المجموعة", "Discover the collection"],
+    see_all: ["شوف الكل", "View all"], new_in: ["وصل حديثًا", "New in"], promo1_t: ["كنب سرير مع تخزين", "Sofa beds with storage"], promo2_t: ["صالونات بلونين", "Two-tone salons"], promo_cta: ["اكتشف المجموعة", "Discover the collection"],
     visit_title: ["زورونا بالمعرض", "Visit our showroom"], visit_text: ["كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.", "Every piece is on our showroom floor. Come see it, try it, and our team will help you choose."],
     lbl_address: ["العنوان", "Address"], lbl_phone: ["واتساب واتصال", "WhatsApp & calls"], lbl_follow: ["تابعنا", "Follow us"],
     address: ["مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال", "Darb El Sim junction, Maghdouche main road, near the Total station"],
@@ -41,7 +42,7 @@
     f_name: ["الاسم", "Name"], f_phone: ["رقم الهاتف", "Phone number"], f_area: ["المنطقة", "Area"], f_area_ph: ["صيدا، مغدوشة…", "Saida, Maghdouche…"], f_note: ["ملاحظة", "Note"], f_note_ph: ["لون، مقاس، أي سؤال…", "Colour, size, any question…"],
     send_order: ["ابعت الطلب على واتساب", "Send order on WhatsApp"], need_name: ["اكتب اسمك ورقمك لنرد عليك.", "Add your name and number so we can reply."], sent: ["انفتح واتساب والطلب جاهز. اضغط إرسال هناك.", "WhatsApp opened with your order. Press send there."],
     remove: ["شيل", "Remove"], f_about: ["غاليري محمد الظريف للمفروشات. غرف نوم، صالونات، سفرة وتخزين لكل البيت.", "Gallery Mohamad Al Zarif. Bedrooms, salons, dining and storage for every room."],
-    f_help: ["مساعدة", "Help"], f_contact: ["تواصل معنا", "Contact"], demo_note: ["صور المنتجات للعرض التجريبي فقط", "Product photos are placeholders for this demo"],
+    f_help: ["مساعدة", "Help"], f_contact: ["تواصل معنا", "Contact"],
     nav_offers: ["عروض الأسبوع", "Weekly offers"], offers_t: ["عروض الأسبوع", "Weekly offers"], offers_lead: ["عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.", "Special prices for a limited time. Grab them before they're gone."],
     offers_empty_t: ["ما في عروض هالأسبوع بعد", "No offers this week yet"], offers_empty_d: ["العروض الجديدة بتنزل هون كل أسبوع. تابعنا على إنستغرام لتعرف أول بأول.", "New offers land here every week. Follow us on Instagram to hear first."],
     follow_ig: ["تابعنا على إنستغرام", "Follow us on Instagram"], all_offers: ["كل العروض", "All offers"], order_offer: ["اطلب العرض على واتساب", "Order this offer on WhatsApp"], view_piece: ["شوف القطعة", "View the piece"],
@@ -82,19 +83,19 @@
       '<div class="o-acts"><a class="btn black" target="_blank" rel="noopener" href="' + wa(text) + '">' + esc(t("order_offer")) + "</a>" + (p ? '<a class="see-all" href="#p-' + p.id + '">' + esc(t("view_piece")) + "</a>" : "") + "</div></div></article>";
   }
   function renderAll() {
+    const AC = ACTIVE();
     const first = (c) => PRODUCTS.find((x) => x.cat === c.id);
     const count = (c) => PRODUCTS.filter((x) => x.cat === c.id).length;
-    $("[data-catnav]").innerHTML = '<a href="#shop" data-c="">' + esc(t("all")) + "</a>" + '<a href="#offers" data-c="offers" class="nav-offers">' + esc(t("nav_offers")) + "</a>" + CATS.map((c) => '<a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "</a>").join("") + '<a href="#visit" data-c="visit">' + esc(t("nav_visit")) + "</a>";
-    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(t("all")) + "</a></li><li><a href=\"#offers\">" + esc(t("nav_offers")) + "</a></li>" + CATS.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") + '<li><a href="#visit">' + esc(t("nav_visit")) + "</a></li>";
-    $("[data-cats]").innerHTML = CATS.map((c) => '<a class="cat" href="#shop-' + c.id + '"><span class="cat-img"><img src="' + img(first(c).imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + "</b><small>" + count(c) + " " + esc(t("results")) + "</small></a>").join("");
-    $("[data-side]").innerHTML = '<li><a href="#shop" data-c="">' + esc(t("all")) + "<span>" + PRODUCTS.length + "</span></a></li>" + CATS.map((c) => '<li><a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "<span>" + count(c) + "</span></a></li>").join("");
-    $("[data-foot-cats]").innerHTML = CATS.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("");
-    const pop = [["sofas", 0], ["bedrooms", 1], ["dining", 2], ["tv", 0], ["tables", 3], ["consoles", 1], ["storage", 0], ["sofas", 5], ["bedrooms", 4], ["dining", 5]];
+    $("[data-catnav]").innerHTML = '<a href="#shop" data-c="">' + esc(t("all")) + "</a>" + '<a href="#offers" data-c="offers" class="nav-offers">' + esc(t("nav_offers")) + "</a>" + AC.map((c) => '<a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "</a>").join("") + '<a href="#visit" data-c="visit">' + esc(t("nav_visit")) + "</a>";
+    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(t("all")) + "</a></li><li><a href=\"#offers\">" + esc(t("nav_offers")) + "</a></li>" + AC.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") + '<li><a href="#visit">' + esc(t("nav_visit")) + "</a></li>";
+    $("[data-cats]").closest("section").hidden = AC.length < 2;
+    $("[data-cats]").innerHTML = AC.map((c) => '<a class="cat" href="#shop-' + c.id + '"><span class="cat-img"><img src="' + img(first(c).imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + "</b><small>" + count(c) + " " + esc(t("results")) + "</small></a>").join("");
+    $("[data-side]").innerHTML = '<li><a href="#shop" data-c="">' + esc(t("all")) + "<span>" + PRODUCTS.length + "</span></a></li>" + AC.map((c) => '<li><a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "<span>" + count(c) + "</span></a></li>").join("");
+    $("[data-foot-cats]").innerHTML = AC.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("");
     const feat = PRODUCTS.filter((p) => p.feat);
-    $("[data-popular]").innerHTML = (feat.length ? feat : pop.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean)).map(card).join("");
-    const fresh = [["bedrooms", 6], ["sofas", 9], ["dining", 6], ["consoles", 6], ["tables", 6], ["storage", 6], ["tv", 4], ["sofas", 11]];
+    $("[data-popular]").innerHTML = (feat.length ? feat : PRODUCTS.slice(0, 10)).map(card).join("");
     const isNew = PRODUCTS.filter((p) => p.fresh);
-    $("[data-featured]").innerHTML = (isNew.length ? isNew.slice(0, 8) : fresh.map(([c, i]) => PRODUCTS.filter((p) => p.cat === c)[i]).filter(Boolean)).map(card).join("");
+    $("[data-featured]").innerHTML = (isNew.length ? isNew : PRODUCTS).slice().reverse().slice(0, 8).map(card).join("");
     const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="btn outline" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
     $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); });
     renderOrder();
