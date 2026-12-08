@@ -8,45 +8,50 @@
   const D = window.MZ_DATA || { cats: [], products: [], offers: [] };
   const CATS = D.cats, PRODUCTS = D.products.filter((p) => !p.hide), OFFERS = (D.offers || []).filter((o) => !o.hide);
   const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
-  const ACTIVE = () => CATS.filter((c) => PRODUCTS.some((p) => p.cat === c.id)); /* only categories that have pieces */
+  const ACTIVE = CATS.filter((c) => PRODUCTS.some((p) => p.cat === c.id)); /* only categories that have pieces */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
   const img = (id, small) => "assets/products/" + (/\.(webp|jpe?g)$/i.test(id) ? (small ? id.replace(/(\.[a-z]+)$/i, "-s$1") : id) : id + (small ? "-s" : "") + ".webp");
   const wa = (text) => "https://wa.me/" + WA + "?text=" + encodeURIComponent(text);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- Language ---------- */
   const T = {
-    ann_order: ["اطلب على واتساب", "Order on WhatsApp"], ann_visit: ["زورونا: مفرق درب السيم، طريق مغدوشة العام", "Visit us: Darb El Sim junction, Maghdouche main road"],
-    nav_home: ["الرئيسية", "Home"], nav_visit: ["زورونا", "Visit us"], all: ["كل المفروشات", "All furniture"],
-    search_ph: ["فتّش عن قطعة أو كود…", "Search a piece or code…"], order_title: ["طلبي", "My order"],
-    s1_k: ["من داخل المعرض", "Inside the gallery"], s1_t: ["صالونات بتحكي فخامة", "Salons that speak luxury"],
-    s2_k: ["كنب زاوية", "Corner sofas"], s2_t: ["قعدة بالنهار، سرير بالليل", "A sofa by day, a bed by night"],
-    s3_k: ["زورونا", "Visit us"], s3_t: ["شوف القطع على الطبيعة", "See every piece for real"], visit_cta: ["خطّط زيارتك", "Plan your visit"],
-    shop_now: ["تسوّق الآن", "Shop now"], by_cat: ["تسوّق حسب القسم", "Shop by category"], popular: ["الأكثر طلبًا", "Most wanted"],
-    see_all: ["شوف الكل", "View all"], new_in: ["وصل حديثًا", "New in"], promo1_t: ["كنب سرير مع تخزين", "Sofa beds with storage"], promo2_t: ["صالونات بلونين", "Two-tone salons"], promo_cta: ["اكتشف المجموعة", "Discover the collection"],
-    visit_title: ["زورونا بالمعرض", "Visit our showroom"], visit_text: ["كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.", "Every piece is on our showroom floor. Come see it, try it, and our team will help you choose."],
+    skip: ["تخطّي", "Skip"], nav_home: ["الرئيسية", "Home"], nav_shop: ["الصالونات", "Salons"], nav_all: ["كل المنتجات", "All products"], nav_about: ["من نحن", "About us"], nav_visit: ["زورونا", "Visit us"], nav_contact: ["تواصل معنا", "Contact us"],
+    all: ["كل المنتجات", "All products"],
+    hero_k: ["معرض مفروشات · صالونات وكنب زاوية", "Furniture showroom · salons & corner sofas"],
+    hero_t: ["فخامة <em>بتليق ببيتك</em>", "Luxury that <em>suits your home</em>"],
+    hero_d: ["صالونات مختارة بعناية، معروضة بمعرضنا على طريق مغدوشة. تعا شوفها وجرّبها على الطبيعة.", "Hand-picked salons on display at our showroom on the Maghdouche road. Come see them and try them for real."],
+    explore: ["تصفّح الصالونات", "Explore salons"], latest: ["أحدث الصالونات", "Our latest salons"],
+    about_t: ["من نحن", "About us"],
+    about_d: ["غاليري محمد الظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وكنب زاوية بتصاميم عصرية وقعدة مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.", "Gallery Mohamad Al Zarif is a furniture showroom on the Maghdouche main road, at the Darb El Sim junction. We pick salons and corner sofas with modern designs and comfortable seating, and every piece is on our floor so you can see it and try it before you decide."],
+    visit_cta: ["زورونا بالمعرض", "Visit the showroom"], inside: ["من داخل المعرض", "Inside the showroom"], all_salons: ["كل الصالونات", "All salons"],
+    view_all: ["شوف كل الـ {n} قطع", "View all {n} pieces"],
+    visit_title: ["زورونا بالمعرض", "Visit our showroom"], vb_d: ["كل القطع معروضة على الطبيعة", "Every piece is on display"],
+    vb_place: ["مفرق درب السيم<br>طريق مغدوشة العام", "Darb El Sim junction<br>Maghdouche main road"], vb_near: ["قرب محطة توتال", "Near the Total station"],
+    visit_text: ["كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.", "Every piece is on our showroom floor. Come see it, try it, and our team will help you choose."],
+    touch_t: ["تواصل معنا", "Get in touch"], f_name_ph: ["اسمك", "Your name"], f_subject: ["الموضوع", "Subject"], f_msg: ["رسالتك", "Your message"], send_msg: ["ابعت رسالتك على واتساب", "Send your message on WhatsApp"],
+    touch_need: ["اكتب اسمك ورسالتك.", "Add your name and message."], touch_hello: ["مرحبا، رسالة من الموقع:", "Hello, a message from the website:"],
     lbl_address: ["العنوان", "Address"], lbl_phone: ["واتساب واتصال", "WhatsApp & calls"], lbl_follow: ["تابعنا", "Follow us"],
     address: ["مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال", "Darb El Sim junction, Maghdouche main road, near the Total station"],
-    directions: ["الاتجاهات", "Get directions"], chat_wa: ["راسلنا على واتساب", "Chat on WhatsApp"], whatsapp: ["واتساب", "WhatsApp"], call: ["اتصال", "Call"],
-    u1_t: ["اطلب على واتساب", "Order on WhatsApp"], u1_d: ["جمّع قائمتك وابعتها برسالة وحدة", "Build your list and send it in one message"],
-    u2_t: ["زور المعرض", "Visit the showroom"], u2_d: ["شوف القطع على الطبيعة قبل ما تقرر", "See the pieces for real before you decide"],
-    u3_t: ["لكل البيت", "For every room"], u3_d: ["نوم، قعدة، سفرة وتخزين بمكان واحد", "Bedrooms, seating, dining and storage in one place"],
-    categories: ["الأقسام", "Categories"], results: ["قطعة", "pieces"], no_results: ["ما لقينا شي. جرّب كلمة تانية أو اسألنا على واتساب.", "Nothing found. Try another word, or ask us on WhatsApp."],
+    directions: ["الاتجاهات", "Get directions"], whatsapp: ["واتساب", "WhatsApp"], call: ["اتصال", "Call"],
+    connect: ["تواصل معنا", "Connect with us"], quick: ["روابط سريعة", "Quick links"], rights: ["كل الحقوق محفوظة", "All rights reserved"],
+    search_ph: ["فتّش عن قطعة أو كود…", "Search a piece or code…"], order_title: ["طلبي", "My order"],
+    results: ["قطعة", "pieces"], no_results: ["ما لقينا شي. جرّب كلمة تانية أو اسألنا على واتساب.", "Nothing found. Try another word, or ask us on WhatsApp."],
     related: ["قد يعجبك أيضًا", "You may also like"], code: ["الكود", "Code"], category: ["القسم", "Category"], colour: ["اللون", "Colour"], qty: ["الكمية", "Quantity"],
-    add: ["زيد على طلبي", "Add to my order"], added: ["انضافت على طلبك", "Added to your order"], ask_price: ["اسأل عن السعر", "Ask for the price"],
+    add: ["زيد على طلبي", "Add to my order"], added: ["انضافت على طلبك", "Added to your order"], ask_price: ["اسأل عن السعر", "Ask for the price"], order_wa: ["اطلب على واتساب", "Order on WhatsApp"],
     how_t: ["كيف بتطلب؟", "How to order"], how_d: ["زيد القطعة على طلبك، اكتب اسمك ورقمك، وابعت القائمة على واتساب. منرد عليك بالسعر والتفاصيل.", "Add the piece to your order, enter your name and number, and send the list on WhatsApp. We reply with the price and details."],
     visit_d: ["القطعة معروضة بالمعرض: مفرق درب السيم، طريق مغدوشة العام.", "This piece is on display at the showroom: Darb El Sim junction, Maghdouche main road."],
     empty: ["قائمة طلبك فاضية. تصفّح المعرض وزيد القطع اللي عجبتك.", "Your order list is empty. Browse and add the pieces you like."],
-    f_name: ["الاسم", "Name"], f_phone: ["رقم الهاتف", "Phone number"], f_area: ["المنطقة", "Area"], f_area_ph: ["صيدا، مغدوشة…", "Saida, Maghdouche…"], f_note: ["ملاحظة", "Note"], f_note_ph: ["لون، مقاس، أي سؤال…", "Colour, size, any question…"],
+    shop_now: ["تسوّق الآن", "Shop now"], f_name: ["الاسم", "Name"], f_phone: ["رقم الهاتف", "Phone number"], f_area: ["المنطقة", "Area"], f_area_ph: ["صيدا، مغدوشة…", "Saida, Maghdouche…"], f_note: ["ملاحظة", "Note"], f_note_ph: ["لون، مقاس، أي سؤال…", "Colour, size, any question…"],
     send_order: ["ابعت الطلب على واتساب", "Send order on WhatsApp"], need_name: ["اكتب اسمك ورقمك لنرد عليك.", "Add your name and number so we can reply."], sent: ["انفتح واتساب والطلب جاهز. اضغط إرسال هناك.", "WhatsApp opened with your order. Press send there."],
-    remove: ["شيل", "Remove"], f_about: ["غاليري محمد الظريف للمفروشات. غرف نوم، صالونات، سفرة وتخزين لكل البيت.", "Gallery Mohamad Al Zarif. Bedrooms, salons, dining and storage for every room."],
-    f_help: ["مساعدة", "Help"], f_contact: ["تواصل معنا", "Contact"],
+    remove: ["شيل", "Remove"],
     nav_offers: ["عروض الأسبوع", "Weekly offers"], offers_t: ["عروض الأسبوع", "Weekly offers"], offers_lead: ["عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.", "Special prices for a limited time. Grab them before they're gone."],
     offers_empty_t: ["ما في عروض هالأسبوع بعد", "No offers this week yet"], offers_empty_d: ["العروض الجديدة بتنزل هون كل أسبوع. تابعنا على إنستغرام لتعرف أول بأول.", "New offers land here every week. Follow us on Instagram to hear first."],
     follow_ig: ["تابعنا على إنستغرام", "Follow us on Instagram"], all_offers: ["كل العروض", "All offers"], order_offer: ["اطلب العرض على واتساب", "Order this offer on WhatsApp"], view_piece: ["شوف القطعة", "View the piece"],
-    offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"], price: ["السعر", "Price"],
+    offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"],
     hello: ["مرحبا، حابب أطلب من غاليري محمد الظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."]
   };
   let lang = document.documentElement.lang === "en" ? "en" : "ar";
@@ -55,7 +60,7 @@
   const catName = (id) => nm(CATS.find((c) => c.id === id) || { ar: "", en: "" });
   function applyLang() {
     const h = document.documentElement; h.lang = lang; h.dir = lang === "ar" ? "rtl" : "ltr";
-    $$("[data-t]").forEach((e) => (e.textContent = t(e.dataset.t)));
+    $$("[data-t]").forEach((e) => { const v = t(e.dataset.t); if (v.includes("<")) e.innerHTML = v; else e.textContent = v; });
     $$("[data-t-ph]").forEach((e) => (e.placeholder = t(e.dataset.tPh)));
     $("[data-lang]").textContent = lang === "ar" ? "EN" : "عربي";
     $$("[data-wa]").forEach((a) => (a.href = wa(t("hi"))));
@@ -64,14 +69,30 @@
   }
   $("[data-lang]").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mz-lang", lang); } catch (e) {} applyLang(); renderAll(); route(); });
 
+  /* ---------- Intro ---------- */
+  const root = document.documentElement;
+  function endIntro() {
+    if (!root.classList.contains("intro-on")) return;
+    try { sessionStorage.setItem("mz-intro", "1"); } catch (e) {}
+    const el = $(".intro"); el.classList.add("open");
+    root.classList.add("ready");
+    setTimeout(() => root.classList.remove("intro-on"), 1150);
+  }
+  if (root.classList.contains("intro-on")) {
+    if (reduce) endIntro(); else setTimeout(endIntro, 2900);
+    $("[data-skip]").addEventListener("click", endIntro);
+    $(".intro").addEventListener("click", endIntro);
+  }
+
   /* ---------- Cards ---------- */
-  const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 11.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5 8Zm4 0V7a3 3 0 0 1 6 0v1M12 11.5v5M9.5 14h5"/></svg>';
+  const waIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/><path d="M9.3 8.6c.3 2.7 2.4 4.8 5.1 5.4l1-1.2 1.9.8-.4 1.8c-4.4.2-8-3.4-8-7.8l1.8-.4.8 1.9Z"/></svg>';
+  const askLink = (p) => wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code);
   function card(p) {
     const second = p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], true) + '" alt="" loading="lazy">' : "";
-    return '<article class="card"><a class="c-img' + (p.cover ? " cover" : "") + '" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + "</a>" +
-      '<button class="c-add" type="button" data-add="' + p.id + '" aria-label="' + esc(t("add")) + '">' + plus + "</button>" +
-      '<a class="c-body" href="#p-' + p.id + '"><span class="c-cat">' + esc(catName(p.cat)) + '</span><span class="c-name">' + esc(nm(p)) + '</span><span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
-      (p.price ? '<span class="c-price" dir="ltr">' + esc(p.price) + "</span>" : '<a class="c-ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '">' + esc(t("ask_price")) + "</a>") + "</article>";
+    return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + '<span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
+      '<a class="c-body" href="#p-' + p.id + '"><span class="c-cat">' + esc(catName(p.cat)) + '</span><span class="c-name">' + esc(nm(p)) + "</span>" + (p.price ? '<span class="c-price" dir="ltr">' + esc(p.price) + "</span>" : "") + "</a>" +
+      '<div class="c-acts"><a class="c-call" target="_blank" rel="noopener" href="' + askLink(p) + '">' + waIco + "<span>" + esc(p.price ? t("order_wa") : t("ask_price")) + '</span></a><button class="c-add" type="button" data-add="' + p.id + '" aria-label="' + esc(t("add")) + '">' + plus + "</button></div></article>";
   }
   function offerCard(o) {
     const p = o.pid && byId[o.pid];
@@ -80,47 +101,52 @@
     return '<article class="offer"><div class="o-img">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy">' : "") + '<span class="o-tag">' + esc(t("offer_tag")) + "</span>" +
       (o.price ? '<span class="o-price" dir="ltr">' + (o.was ? "<s>" + esc(o.was) + "</s>" : "") + esc(o.price) + "</span>" : "") + "</div>" +
       '<div class="o-body"><h3>' + esc(nm(o)) + "</h3>" + ((lang === "ar" ? o.dar : o.den) ? "<p>" + esc(lang === "ar" ? o.dar : o.den) + "</p>" : "") +
-      '<div class="o-acts"><a class="btn black" target="_blank" rel="noopener" href="' + wa(text) + '">' + esc(t("order_offer")) + "</a>" + (p ? '<a class="see-all" href="#p-' + p.id + '">' + esc(t("view_piece")) + "</a>" : "") + "</div></div></article>";
+      '<div class="o-acts"><a class="pill gold" target="_blank" rel="noopener" href="' + wa(text) + '">' + esc(t("order_offer")) + "</a>" + (p ? '<a class="more" href="#p-' + p.id + '">' + esc(t("view_piece")) + "</a>" : "") + "</div></div></article>";
   }
+
+  /* ---------- Home + chrome ---------- */
+  const shopLabel = () => (ACTIVE.length === 1 && ACTIVE[0].id === "sofas" ? t("nav_shop") : t("nav_all"));
+  const SLIDES = (PRODUCTS.filter((p) => p.feat).length ? PRODUCTS.filter((p) => p.feat) : PRODUCTS).slice(0, 6);
   function renderAll() {
-    const AC = ACTIVE();
-    const first = (c) => PRODUCTS.find((x) => x.cat === c.id);
-    const count = (c) => PRODUCTS.filter((x) => x.cat === c.id).length;
-    $("[data-catnav]").innerHTML = '<a href="#shop" data-c="">' + esc(t("all")) + "</a>" + '<a href="#offers" data-c="offers" class="nav-offers">' + esc(t("nav_offers")) + "</a>" + AC.map((c) => '<a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "</a>").join("") + '<a href="#visit" data-c="visit">' + esc(t("nav_visit")) + "</a>";
-    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(t("all")) + "</a></li><li><a href=\"#offers\">" + esc(t("nav_offers")) + "</a></li>" + AC.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") + '<li><a href="#visit">' + esc(t("nav_visit")) + "</a></li>";
-    $("[data-cats]").closest("section").hidden = AC.length < 2;
-    $("[data-cats]").innerHTML = AC.map((c) => '<a class="cat" href="#shop-' + c.id + '"><span class="cat-img"><img src="' + img(first(c).imgs[0], true) + '" alt="" loading="lazy"></span><b>' + esc(nm(c)) + "</b><small>" + count(c) + " " + esc(t("results")) + "</small></a>").join("");
-    $("[data-side]").innerHTML = '<li><a href="#shop" data-c="">' + esc(t("all")) + "<span>" + PRODUCTS.length + "</span></a></li>" + AC.map((c) => '<li><a href="#shop-' + c.id + '" data-c="' + c.id + '">' + esc(nm(c)) + "<span>" + count(c) + "</span></a></li>").join("");
-    $("[data-foot-cats]").innerHTML = AC.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("");
-    const feat = PRODUCTS.filter((p) => p.feat);
-    $("[data-popular]").innerHTML = (feat.length ? feat : PRODUCTS.slice(0, 10)).map(card).join("");
-    const isNew = PRODUCTS.filter((p) => p.fresh);
-    $("[data-featured]").innerHTML = (isNew.length ? isNew : PRODUCTS).slice().reverse().slice(0, 8).map(card).join("");
-    const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="btn outline" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
+    $("[data-nav]").innerHTML = '<a href="#home" data-r="home">' + esc(t("nav_home")) + '</a><a href="#shop" data-r="shop">' + esc(shopLabel()) + '</a><a href="#offers" data-r="offers" class="hot">' + esc(t("nav_offers")) + '</a><a href="#about" data-r="about">' + esc(t("nav_about")) + '</a><a href="#visit" data-r="visit">' + esc(t("nav_contact")) + "</a>";
+    $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(shopLabel()) + "</a></li>" + (ACTIVE.length > 1 ? ACTIVE.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") : "") + '<li><a href="#offers">' + esc(t("nav_offers")) + '</a></li><li><a href="#about">' + esc(t("nav_about")) + '</a></li><li><a href="#visit">' + esc(t("nav_contact")) + "</a></li>";
+    $("[data-foot-links]").innerHTML = [["#visit", "nav_contact"], ["#shop", null], ["#about", "nav_about"], ["#offers", "nav_offers"], ["#visit", "visit_title"]].map(([h, k]) => '<li><a href="' + h + '">' + esc(k ? t(k) : shopLabel()) + "</a></li>").join("") +
+      (ACTIVE.length > 1 ? ACTIVE.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") : "") + '<li><a data-wa target="_blank" rel="noopener" href="' + wa(t("hi")) + '">' + esc(t("whatsapp")) + "</a></li>";
+    $("[data-slides]").innerHTML = SLIDES.map((p, i) => '<figure class="slide' + (i === si ? " on" : "") + '"><img src="' + img(p.imgs[0]) + '" alt="' + esc(nm(p)) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '><figcaption><b>' + esc(nm(p)) + '</b><small dir="ltr">' + esc(p.code) + '</small></figcaption><a href="#p-' + p.id + '" aria-label="' + esc(nm(p)) + '"></a></figure>').join("");
+    $("[data-dots]").innerHTML = SLIDES.map((_, i) => '<button type="button" aria-label="' + (i + 1) + '" data-dot="' + i + '" aria-current="' + (i === si) + '"></button>').join("");
+    const fresh = PRODUCTS.filter((p) => p.fresh);
+    $("[data-latest]").innerHTML = (fresh.length ? fresh : PRODUCTS).slice().reverse().slice(0, 10).map(card).join("");
+    const arches = (PRODUCTS.filter((p) => p.cover).length >= 3 ? PRODUCTS.filter((p) => p.cover) : PRODUCTS).slice(-3);
+    $("[data-arches]").innerHTML = arches.map((p) => '<a class="arch" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"><span>' + esc(nm(p)) + "</span></a>").join("");
+    $("[data-home-grid]").innerHTML = PRODUCTS.slice(0, 8).map(card).join("");
+    $("[data-view-all]").textContent = t("view_all").replace("{n}", PRODUCTS.length);
+    const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="pill line" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
     $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); });
     renderOrder();
   }
 
   /* ---------- Hero slider ---------- */
-  const slides = $$(".slide"); let si = 0, timer;
-  $("[data-dots]").innerHTML = slides.map((_, i) => '<button type="button" aria-label="' + (i + 1) + '" data-dot="' + i + '"></button>').join("");
+  let si = 0, timer;
   function show(i) {
-    si = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => s.classList.toggle("on", k === si));
+    si = (i + SLIDES.length) % SLIDES.length;
+    $$(".slide").forEach((s, k) => s.classList.toggle("on", k === si));
     $$("[data-dot]").forEach((d, k) => d.setAttribute("aria-current", String(k === si)));
-    clearInterval(timer); timer = setInterval(() => show(si + 1), 6500);
+    clearInterval(timer); if (!reduce) timer = setInterval(() => show(si + 1), 6000);
   }
-  $("[data-slider]").addEventListener("click", (e) => {
+  document.addEventListener("click", (e) => {
     const d = e.target.closest("[data-dot]"), s = e.target.closest("[data-s]");
     if (d) show(+d.dataset.dot);
-    if (s) show(si + (+s.dataset.s));
+    if (s) show(si + (+s.dataset.s) * (lang === "ar" ? -1 : 1));
   });
-  show(0);
+  /* swipe on the arch */
+  let sx = null;
+  document.addEventListener("touchstart", (e) => { if (e.target.closest(".arch-frame")) sx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener("touchend", (e) => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) show(si + (dx < 0 ? 1 : -1)); });
 
   /* ---------- Rail ---------- */
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-rail]"); if (!b) return;
-    const box = $("[data-rail-box]"), step = box.clientWidth * 0.8 * (+b.dataset.rail);
+    const box = $("[data-rail-box]"), step = box.clientWidth * 0.75 * (+b.dataset.rail);
     box.scrollBy({ left: step, behavior: "smooth" });
   });
 
@@ -129,30 +155,31 @@
   function renderShop() {
     const q = query.trim().toLowerCase();
     const list = PRODUCTS.filter((p) => (!shopCat || p.cat === shopCat) && (!q || (p.ar + " " + p.en + " " + p.code).toLowerCase().includes(q)));
-    const title = shopCat ? catName(shopCat) : t("all");
+    const title = shopCat ? catName(shopCat) : shopLabel();
     $("[data-shop-title]").textContent = title; $("[data-shop-h]").textContent = q ? "“" + query.trim() + "”" : title;
-    $$("[data-side] a").forEach((a) => a.setAttribute("aria-current", String(!q && a.dataset.c === shopCat)));
+    $("[data-chips]").innerHTML = ACTIVE.length > 1 ? '<a href="#shop" aria-current="' + !shopCat + '">' + esc(t("all")) + "</a>" + ACTIVE.map((c) => '<a href="#shop-' + c.id + '" aria-current="' + (shopCat === c.id) + '">' + esc(nm(c)) + "</a>").join("") : "";
     $("[data-result-count]").textContent = list.length + " " + t("results");
     $("[data-grid]").innerHTML = list.length ? list.map(card).join("") : '<p class="none">' + esc(t("no_results")) + "</p>";
   }
-  const top = $("[data-search-top]");
-  top.addEventListener("input", () => { query = top.value; shopCat = ""; if (!location.hash.startsWith("#shop")) location.hash = "shop"; else renderShop(); });
+  const search = $("[data-search]");
+  search.addEventListener("input", () => { query = search.value; renderShop(); });
 
   /* ---------- Product page ---------- */
   function renderProduct(p) {
     let shot = 0, colour = p.colors.length ? 0 : -1, qty = 1;
-    $("[data-pcrumbs]").innerHTML = '<a href="#home">' + esc(t("nav_home")) + '</a><span>/</span><a href="#shop-' + p.cat + '">' + esc(catName(p.cat)) + "</a><span>/</span><span>" + esc(nm(p)) + "</span>";
+    $("[data-pcrumbs]").innerHTML = '<a href="#home">' + esc(t("nav_home")) + '</a><span>/</span><a href="#shop' + (ACTIVE.length > 1 ? "-" + p.cat : "") + '">' + esc(ACTIVE.length > 1 ? catName(p.cat) : shopLabel()) + "</a><span>/</span><span>" + esc(nm(p)) + "</span>";
     const box = $("[data-pdp]");
     const draw = () => {
+      const msg = wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : ""));
       box.innerHTML =
-        '<div class="pdp-media">' + (p.imgs.length > 1 ? '<div class="thumbs' + (p.cover ? " cover" : "") + '">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") +
-        '<div class="main-shot' + (p.cover ? " cover" : "") + '"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div></div>' +
-        '<div class="pdp-info"><p class="p-cat">' + esc(catName(p.cat)) + '</p><h1 class="p-name">' + esc(nm(p)) + '</h1><p class="p-code" dir="ltr">' + esc(t("code")) + " " + esc(p.code) + "</p>" +
+        '<div class="pd-media"><div class="main-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div>' +
+        (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") + "</div>" +
+        '<div class="pd-info"><p class="p-cat">' + esc(catName(p.cat)) + '</p><h1 class="p-name">' + esc(nm(p)) + '</h1><p class="p-code" dir="ltr">' + esc(t("code")) + " " + esc(p.code) + "</p>" +
         ((lang === "ar" ? p.dar : p.den) ? '<p class="p-desc">' + esc(lang === "ar" ? p.dar : p.den) + "</p>" : "") +
-        '<p class="p-price"' + (p.price ? ' dir="ltr"' : "") + ">" + esc(p.price || t("ask_price")) + "</p>" +
+        (p.price ? '<p class="p-price" dir="ltr">' + esc(p.price) + "</p>" : "") +
         (p.colors.length ? '<p class="lbl">' + esc(t("colour")) + ": <b>" + esc(nm(p.colors[colour])) + '</b></p><div class="swatches">' + p.colors.map((c, i) => '<button type="button" class="sw" data-col="' + i + '" aria-pressed="' + (i === colour) + '">' + esc(nm(c)) + "</button>").join("") + "</div>" : "") +
-        '<p class="lbl">' + esc(t("qty")) + '</p><div class="buy"><div class="stepper"><button type="button" data-q="-1" aria-label="-">−</button><span>' + qty + '</span><button type="button" data-q="1" aria-label="+">+</button></div><button class="btn black grow" type="button" data-add-pdp>' + esc(t("add")) + "</button></div>" +
-        '<a class="btn outline wide" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : "")) + '">' + esc(t("ask_price")) + "</a>" +
+        '<p class="lbl">' + esc(t("qty")) + '</p><div class="buy"><div class="stepper"><button type="button" data-q="-1" aria-label="-">−</button><span>' + qty + '</span><button type="button" data-q="1" aria-label="+">+</button></div><button class="pill gold" type="button" data-add-pdp>' + esc(t("add")) + "</button></div>" +
+        '<div class="pd-call"><a class="pill" target="_blank" rel="noopener" href="' + msg + '">' + waIco + esc(p.price ? t("order_wa") : t("ask_price")) + "</a></div>" +
         '<details open><summary>' + esc(t("how_t")) + "</summary><p>" + esc(t("how_d")) + "</p></details>" +
         "<details><summary>" + esc(t("visit_title")) + "</summary><p>" + esc(t("visit_d")) + "</p></details>" +
         '<details><summary>' + esc(t("code")) + " & " + esc(t("category")) + '</summary><p><span dir="ltr">' + esc(p.code) + "</span> · " + esc(catName(p.cat)) + "</p></details></div>";
@@ -165,7 +192,9 @@
       else if (q) { qty = Math.max(1, Math.min(20, qty + +q.dataset.q)); draw(); }
       else if (e.target.closest("[data-add-pdp]")) addToOrder(p.id, colour, qty);
     };
-    $("[data-related]").innerHTML = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id).slice(0, 4).map(card).join("");
+    const rel = PRODUCTS.filter((x) => x.cat === p.cat && x.id !== p.id);
+    const at = PRODUCTS.indexOf(p);
+    $("[data-related]").innerHTML = rel.slice(at % Math.max(1, rel.length)).concat(rel).slice(0, 4).map(card).join("");
   }
 
   /* ---------- Order list → WhatsApp ---------- */
@@ -206,6 +235,16 @@
     $("[data-msg]").textContent = t("sent");
   });
 
+  /* ---------- Contact form → WhatsApp ---------- */
+  $("[data-touch]").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const F = e.target.elements, m = $("[data-touch-msg]");
+    if (!F.name.value.trim() || !F.msg.value.trim()) { m.textContent = t("touch_need"); (F.name.value.trim() ? F.msg : F.name).focus(); return; }
+    const text = [t("touch_hello"), "", t("f_name") + ": " + F.name.value.trim()].concat(F.phone.value.trim() ? [t("f_phone") + ": " + F.phone.value.trim()] : [])
+      .concat(F.subject.value.trim() ? [t("f_subject") + ": " + F.subject.value.trim()] : []).concat(["", F.msg.value.trim()]).join("\n");
+    window.open(wa(text), "_blank", "noopener"); m.textContent = t("sent");
+  });
+
   /* ---------- Drawers ---------- */
   const scrim = $(".scrim");
   function panel(el, open) {
@@ -220,18 +259,26 @@
   let tt;
   function toast(msg) { const el = $(".toast"); el.textContent = msg; el.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => el.classList.remove("on"), 1800); }
 
+  /* ---------- Scroll effects ---------- */
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
+  $$(".reveal").forEach((el) => (io ? io.observe(el) : el.classList.add("in")));
+  const topbar = $(".top");
+  addEventListener("scroll", () => topbar.classList.toggle("scrolled", scrollY > 8), { passive: true });
+
   /* ---------- Router ---------- */
   function route() {
     const h = decodeURIComponent(location.hash.slice(1)) || "home";
-    let view = "home";
-    if (h === "shop" || h.startsWith("shop-")) { view = "shop"; const c = h.startsWith("shop-") ? h.slice(5) : ""; if (c) { query = ""; top.value = ""; } shopCat = c; renderShop(); }
-    else if (h.startsWith("p-") && byId[h.slice(2)]) { view = "product"; renderProduct(byId[h.slice(2)]); }
-    else if (h === "visit" || h === "offers") view = h;
+    let view = "home", nav = "home";
+    if (h === "shop" || h.startsWith("shop-")) { view = nav = "shop"; shopCat = h.startsWith("shop-") ? h.slice(5) : ""; query = ""; search.value = ""; renderShop(); }
+    else if (h.startsWith("p-") && byId[h.slice(2)]) { view = "product"; nav = "shop"; renderProduct(byId[h.slice(2)]); }
+    else if (h === "visit" || h === "offers") view = nav = h;
+    else if (h === "about") nav = "about";
     $$(".view").forEach((v) => (v.hidden = v.dataset.view !== view));
-    const cur = view === "shop" ? shopCat : view === "product" ? byId[h.slice(2)].cat : view === "visit" || view === "offers" ? view : null;
-    $$("[data-catnav] a").forEach((a) => a.setAttribute("aria-current", String(cur !== null && a.dataset.c === cur)));
-    document.title = (view === "product" ? nm(byId[h.slice(2)]) + " · " : view === "shop" ? (shopCat ? catName(shopCat) : t("all")) + " · " : view === "offers" ? t("offers_t") + " · " : "") + "Gallery Mohamad Al Zarif";
-    if (!(view === "shop" && query)) window.scrollTo(0, 0);
+    $$("[data-nav] a").forEach((a) => a.setAttribute("aria-current", String(a.dataset.r === nav)));
+    document.title = (view === "product" ? nm(byId[h.slice(2)]) + " · " : view === "shop" ? (shopCat ? catName(shopCat) : shopLabel()) + " · " : view === "offers" ? t("offers_t") + " · " : view === "visit" ? t("visit_title") + " · " : "") + "Gallery Mohamad Al Zarif";
+    if (h === "about") { const a = $("#about"); requestAnimationFrame(() => scrollTo({ top: a.getBoundingClientRect().top + scrollY - 92, behavior: "smooth" })); }
+    else window.scrollTo(0, 0);
+    if (view === "home") show(si);
   }
   addEventListener("hashchange", route);
 

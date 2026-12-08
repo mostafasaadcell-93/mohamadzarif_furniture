@@ -4,182 +4,206 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gallery Mohamad Al Zarif</title>
-<meta name="description" content="غاليري محمد الظريف للمفروشات: غرف نوم، كنب وصالونات، سفرة، طاولات وخزائن. مفرق درب السيم، طريق مغدوشة العام. اطلب عبر واتساب 70 081 511.">
+<meta name="description" content="غاليري محمد الظريف للمفروشات: صالونات وكنب زاوية بتصاميم عصرية. مفرق درب السيم، طريق مغدوشة العام. اطلب عبر واتساب 70 081 511.">
 <meta name="theme-color" content="#0b0b0b">
 <meta property="og:title" content="Gallery Mohamad Al Zarif · غاليري محمد الظريف">
-<meta property="og:description" content="مفروشات فاخرة لكل البيت. اطلب عبر واتساب 70 081 511.">
+<meta property="og:description" content="صالونات فخمة معروضة بمعرضنا على طريق مغدوشة. اطلب عبر واتساب 70 081 511.">
 <meta property="og:image" content="assets/img/og-image.jpg">
 <link rel="icon" href="assets/img/mark.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="assets/css/site.css">
 <script>
   (function () {
-    var h = document.documentElement, lang = "ar";
+    var h = document.documentElement, lang = "ar", intro = true;
     try { lang = localStorage.getItem("mz-lang") === "en" ? "en" : "ar"; } catch (e) {}
-    h.lang = lang; h.dir = lang === "ar" ? "rtl" : "ltr"; h.classList.add("js");
+    try { intro = !sessionStorage.getItem("mz-intro"); } catch (e) {}
+    h.lang = lang; h.dir = lang === "ar" ? "rtl" : "ltr"; h.classList.add("js", intro ? "intro-on" : "ready");
   })();
 </script>
 </head>
 <body>
 
-<div class="announce"><div class="shell announce-in">
-  <a data-wa target="_blank" rel="noopener"><span data-t="ann_order">اطلب على واتساب</span> <b dir="ltr">70 081 511</b></a>
-  <span class="sep" aria-hidden="true"></span>
-  <a data-maps target="_blank" rel="noopener" data-t="ann_visit">زورونا: مفرق درب السيم، طريق مغدوشة العام</a>
-</div></div>
+<!-- Intro: the arch logo draws itself, then the doors open -->
+<div class="intro" aria-hidden="true">
+  <div class="door d1"></div><div class="door d2"></div>
+  <div class="intro-logo"><img src="assets/img/logo-intro.svg" alt=""></div>
+  <div class="intro-bar"><i></i></div>
+  <button class="intro-skip" type="button" data-skip data-t="skip">تخطّي</button>
+</div>
 
 <header class="top">
-  <div class="shell head-row">
-    <button class="icon-btn menu-btn" type="button" data-menu aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" data-search-top data-t-ph="search_ph" placeholder="فتّش عن قطعة أو كود…"></label>
-    <a class="brand" href="#home" aria-label="Gallery Mohamad Al Zarif"><img src="assets/img/logo-horizontal.svg" alt="Gallery Mohamad Al Zarif · غاليري محمد الظريف" width="300" height="47"></a>
+  <div class="wrap head-row">
+    <a class="brand" href="#home" aria-label="Gallery Mohamad Al Zarif"><img src="assets/img/logo-live.svg" alt="Gallery Mohamad Al Zarif · غاليري محمد الظريف" width="236" height="100"></a>
+    <nav class="nav" aria-label="Main" data-nav></nav>
     <div class="tools">
+      <a class="ico ig" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></svg></a>
       <button class="lang" type="button" data-lang>EN</button>
-      <a class="icon-btn" data-wa target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/><path d="M9.3 8.6c.3 2.7 2.4 4.8 5.1 5.4l1-1.2 1.9.8-.4 1.8c-4.4.2-8-3.4-8-7.8l1.8-.4.8 1.9Z"/></svg></a>
-      <button class="icon-btn bag" type="button" data-open-order aria-label="My order"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.1 11.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5 8Zm4 0V7a3 3 0 0 1 6 0v1"/></svg><b data-count>0</b></button>
+      <button class="bag" type="button" data-open-order aria-label="My order"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.1 11.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5 8Zm4 0V7a3 3 0 0 1 6 0v1"/></svg><b data-count>0</b></button>
+      <button class="ico burger" type="button" data-menu aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     </div>
   </div>
-  <nav class="catnav" aria-label="Collections"><div class="shell catnav-in" data-catnav></div></nav>
 </header>
 
 <main id="app">
   <!-- HOME -->
   <section class="view" data-view="home">
-    <div class="slider" data-slider>
-      <div class="slides">
-        <figure class="slide on"><img src="assets/products/salon-5-1.webp" alt="" fetchpriority="high" style="object-position:50% 62%"><figcaption class="shell"><p class="s-kicker" data-t="s1_k">من داخل المعرض</p><h1 class="s-title" data-t="s1_t">صالونات بتحكي فخامة</h1><a class="btn white" href="#shop-sofas" data-t="shop_now">تسوّق الآن</a></figcaption></figure>
-        <figure class="slide"><img src="assets/products/salon-9-1.webp" alt="" loading="lazy" style="object-position:50% 60%"><figcaption class="shell"><p class="s-kicker" data-t="s2_k">كنب زاوية</p><h2 class="s-title" data-t="s2_t">قعدة بالنهار، سرير بالليل</h2><a class="btn white" href="#shop-sofas" data-t="shop_now">تسوّق الآن</a></figcaption></figure>
-        <figure class="slide"><img src="assets/products/salon-4-1.webp" alt="" loading="lazy" style="object-position:50% 68%"><figcaption class="shell"><p class="s-kicker" data-t="s3_k">زورونا</p><h2 class="s-title" data-t="s3_t">شوف القطع على الطبيعة</h2><a class="btn white" href="#visit" data-t="visit_cta">خطّط زيارتك</a></figcaption></figure>
+    <section class="hero">
+      <span class="blob b-gold" aria-hidden="true"></span><span class="blob b-wave" aria-hidden="true"></span><span class="blob b-dot" aria-hidden="true"></span><span class="blob b-half" aria-hidden="true"></span>
+      <div class="wrap hero-in">
+        <div class="hero-copy">
+          <p class="kicker" data-t="hero_k">معرض مفروشات · صالونات وكنب زاوية</p>
+          <h1 class="hero-title" data-t="hero_t">فخامة بتليق ببيتك</h1>
+          <p class="hero-sub" data-t="hero_d">صالونات مختارة بعناية، معروضة بمعرضنا على طريق مغدوشة. تعا شوفها وجرّبها على الطبيعة.</p>
+          <div class="hero-acts"><a class="pill gold" href="#shop" data-t="explore">تصفّح الصالونات</a><a class="pill line" data-wa target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/></svg><span dir="ltr">70 081 511</span></a></div>
+        </div>
+        <div class="hero-media">
+          <div class="arch-frame"><div class="slides" data-slides></div></div>
+          <button class="circ prev" type="button" data-s="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg></button>
+          <button class="circ next" type="button" data-s="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+        </div>
       </div>
-      <div class="s-ctrl shell"><div class="dots" data-dots></div><div class="arrows"><button type="button" data-s="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-s="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-    </div>
-
-    <section class="shell band">
-      <div class="sec-head"><h2 class="h2" data-t="by_cat">تسوّق حسب القسم</h2></div>
-      <div class="cat-row" data-cats></div>
+      <div class="dots" data-dots></div>
     </section>
 
-    <section class="shell band pt0 offers-home">
-      <div class="sec-head"><div><h2 class="h2" data-t="offers_t">عروض الأسبوع</h2><p class="sec-sub" data-t="offers_lead">عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.</p></div><a class="see-all" href="#offers" data-t="all_offers">كل العروض</a></div>
-      <div class="offers" data-offers></div>
-    </section>
-
-    <section class="shell band pt0">
-      <div class="sec-head"><h2 class="h2" data-t="popular">الأكثر طلبًا</h2><div class="rail-ctrl"><a class="see-all" href="#shop" data-t="see_all">شوف الكل</a><button type="button" class="rail-btn" data-rail="-1" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="rail-btn" data-rail="1" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>
-      <div class="rail" data-rail-box data-popular></div>
-    </section>
-
-    <section class="shell promos">
-      <a class="promo" href="#p-mz-salon-7"><img src="assets/products/salon-7-2.webp" alt="" loading="lazy" style="object-position:50% 70%"><span class="p-copy"><b data-t="promo1_t">كنب سرير مع تخزين</b><small data-t="promo_cta">اكتشف المجموعة</small></span></a>
-      <a class="promo" href="#p-mz-salon-8"><img src="assets/products/salon-8-1.webp" alt="" loading="lazy" style="object-position:50% 65%"><span class="p-copy"><b data-t="promo2_t">صالونات بلونين</b><small data-t="promo_cta">اكتشف المجموعة</small></span></a>
-    </section>
-
-    <section class="shell band">
-      <div class="sec-head"><h2 class="h2" data-t="new_in">وصل حديثًا</h2><a class="see-all" href="#shop" data-t="see_all">شوف الكل</a></div>
-      <div class="grid" data-featured></div>
-    </section>
-
-    <section class="visit-band">
-      <div class="shell visit-split">
-        <div class="v-media"><img src="assets/products/salon-3-1.webp" alt="" loading="lazy"></div>
-        <div class="v-copy">
-          <h2 class="h2" data-t="visit_title">زورونا بالمعرض</h2>
-          <p data-t="visit_text">كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.</p>
-          <dl class="v-list">
-            <div><dt data-t="lbl_address">العنوان</dt><dd data-t="address">مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال</dd></div>
-            <div><dt data-t="lbl_phone">واتساب واتصال</dt><dd dir="ltr">+961 70 081 511</dd></div>
-          </dl>
-          <div class="actions"><a class="btn black" data-maps target="_blank" rel="noopener" data-t="directions">الاتجاهات</a><a class="btn outline" data-wa target="_blank" rel="noopener" data-t="chat_wa">راسلنا على واتساب</a></div>
+    <section class="sec reveal">
+      <div class="wrap">
+        <h2 class="title" data-t="latest">أحدث الصالونات</h2>
+        <div class="carousel">
+          <button class="mini-arr prev" type="button" data-rail="-1" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="rail" data-rail-box data-latest></div>
+          <button class="mini-arr next" type="button" data-rail="1" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
       </div>
     </section>
 
-    <section class="usp shell">
-      <div><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/></svg><b data-t="u1_t">اطلب على واتساب</b><span data-t="u1_d">جمّع قائمتك وابعتها برسالة وحدة</span></div>
-      <div><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg><b data-t="u2_t">زور المعرض</b><span data-t="u2_d">شوف القطع على الطبيعة قبل ما تقرر</span></div>
-      <div><svg viewBox="0 0 24 24"><path d="M4 18V9a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9M2 18h20M7 7V5h10v2"/></svg><b data-t="u3_t">لكل البيت</b><span data-t="u3_d">نوم، قعدة، سفرة وتخزين بمكان واحد</span></div>
+    <section class="about reveal" id="about">
+      <span class="ab-c1" aria-hidden="true"></span><span class="ab-c2" aria-hidden="true"></span>
+      <div class="wrap about-in">
+        <h2 class="title dark" data-t="about_t">من نحن</h2>
+        <p data-t="about_d">غاليري محمد الظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وكنب زاوية بتصاميم عصرية وقعدة مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.</p>
+        <a class="pill dark" href="#visit" data-t="visit_cta">زورونا بالمعرض</a>
+      </div>
+    </section>
+
+    <section class="sec reveal">
+      <div class="wrap">
+        <h2 class="title" data-t="inside">من داخل المعرض</h2>
+        <div class="arches" data-arches></div>
+      </div>
+    </section>
+
+    <section class="sec pt0 reveal">
+      <div class="wrap">
+        <div class="sec-row"><h2 class="title start" data-t="offers_t">عروض الأسبوع</h2><a class="more" href="#offers" data-t="all_offers">كل العروض</a></div>
+        <div class="offers" data-offers></div>
+      </div>
+    </section>
+
+    <section class="sec pt0 reveal">
+      <div class="wrap">
+        <h2 class="title" data-t="all_salons">كل الصالونات</h2>
+        <div class="grid" data-home-grid></div>
+        <div class="center"><a class="pill gold" href="#shop" data-view-all></a></div>
+      </div>
+    </section>
+
+    <section class="visit-band reveal">
+      <div class="vb-a"><h2 data-t="visit_title">زورونا بالمعرض</h2><p data-t="vb_d">كل القطع معروضة على الطبيعة</p></div>
+      <div class="vb-b"><b data-t="vb_place">مفرق درب السيم<br>طريق مغدوشة العام</b><small data-t="vb_near">قرب محطة توتال</small></div>
+      <a class="vb-c" data-maps target="_blank" rel="noopener" aria-label="Directions"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.6"/></svg><span data-t="directions">الاتجاهات</span></a>
+    </section>
+    <section class="touch reveal">
+      <div class="touch-head"><h2 data-t="touch_t">تواصل معنا</h2></div>
+      <div class="wrap touch-in">
+        <form class="touch-form" data-touch novalidate>
+          <input name="name" data-t-ph="f_name_ph" placeholder="اسمك" autocomplete="name">
+          <input name="phone" type="tel" inputmode="tel" data-t-ph="f_phone" placeholder="رقم الهاتف" autocomplete="tel" dir="auto">
+          <input name="subject" data-t-ph="f_subject" placeholder="الموضوع">
+          <textarea name="msg" rows="4" data-t-ph="f_msg" placeholder="رسالتك"></textarea>
+          <p class="msg" role="status" data-touch-msg></p>
+          <button class="pill gold" type="submit" data-t="send_msg">ابعت رسالتك على واتساب</button>
+        </form>
+      </div>
     </section>
   </section>
 
   <!-- SHOP -->
   <section class="view" data-view="shop" hidden>
-    <div class="shell crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-shop-title>كل المفروشات</span></div>
-    <div class="shell shop">
-      <aside class="side">
-        <h3 data-t="categories">الأقسام</h3>
-        <ul data-side></ul>
-      </aside>
-      <div>
-        <div class="shop-top"><h1 class="h2" data-shop-h>كل المفروشات</h1><span class="count" data-result-count></span></div>
-        <div class="grid g3" data-grid></div>
+    <div class="page-title"><span class="pt-arch" aria-hidden="true"></span><div class="wrap"><p class="crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-shop-title></span></p><h1 data-shop-h></h1></div></div>
+    <div class="wrap shop">
+      <div class="toolbar">
+        <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" data-search data-t-ph="search_ph" placeholder="فتّش عن قطعة أو كود…"></label>
+        <div class="chips" data-chips></div>
+        <span class="count" data-result-count></span>
       </div>
+      <div class="grid" data-grid></div>
     </div>
   </section>
 
   <!-- PRODUCT -->
   <section class="view" data-view="product" hidden>
-    <div class="shell crumbs" data-pcrumbs></div>
-    <div class="shell pdp" data-pdp></div>
-    <section class="shell band"><div class="sec-head"><h2 class="h2" data-t="related">قد يعجبك أيضًا</h2></div><div class="grid" data-related></div></section>
+    <div class="wrap crumbs pcrumbs" data-pcrumbs></div>
+    <div class="wrap pd" data-pdp></div>
+    <section class="sec"><div class="wrap"><h2 class="title" data-t="related">قد يعجبك أيضًا</h2><div class="grid" data-related></div></div></section>
   </section>
 
   <!-- WEEKLY OFFERS -->
   <section class="view" data-view="offers" hidden>
-    <div class="shell crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-t="offers_t">عروض الأسبوع</span></div>
-    <div class="shell offers-page">
-      <div class="shop-top"><div><h1 class="h2" data-t="offers_t">عروض الأسبوع</h1><p class="sec-sub" data-t="offers_lead">عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.</p></div></div>
-      <div class="offers" data-offers></div>
-    </div>
+    <div class="page-title"><span class="pt-arch" aria-hidden="true"></span><div class="wrap"><p class="crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-t="offers_t">عروض الأسبوع</span></p><h1 data-t="offers_t">عروض الأسبوع</h1><p class="pt-sub" data-t="offers_lead">عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.</p></div></div>
+    <div class="wrap sec-tight"><div class="offers" data-offers></div></div>
   </section>
 
-  <!-- VISIT -->
+  <!-- VISIT / CONTACT -->
   <section class="view" data-view="visit" hidden>
-    <div class="shell crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-t="nav_visit">زورونا</span></div>
-    <div class="shell visit-split page">
+    <div class="page-title"><span class="pt-arch" aria-hidden="true"></span><div class="wrap"><p class="crumbs"><a href="#home" data-t="nav_home">الرئيسية</a><span>/</span><span data-t="nav_visit">زورونا</span></p><h1 data-t="visit_title">زورونا بالمعرض</h1></div></div>
+    <div class="wrap visit">
       <div class="v-media"><img src="assets/products/salon-3-1.webp" alt="" loading="lazy"></div>
       <div class="v-copy">
-        <h1 class="h2" data-t="visit_title">زورونا بالمعرض</h1>
-        <dl class="v-list">
-          <div><dt data-t="lbl_address">العنوان</dt><dd data-t="address">مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال</dd></div>
-          <div><dt data-t="lbl_phone">واتساب واتصال</dt><dd dir="ltr">+961 70 081 511</dd></div>
-          <div><dt data-t="lbl_follow">تابعنا</dt><dd><a href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener" dir="ltr">@gallery_mohd_alzarif</a></dd></div>
-        </dl>
-        <div class="actions"><a class="btn black" data-maps target="_blank" rel="noopener" data-t="directions">الاتجاهات</a><a class="btn outline" data-wa target="_blank" rel="noopener" data-t="whatsapp">واتساب</a><a class="btn outline" href="tel:+96170081511" data-t="call">اتصال</a></div>
+        <p data-t="visit_text">كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.</p>
+        <ul class="c-list">
+          <li><span class="c-ico"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.6"/></svg></span><div><small data-t="lbl_address">العنوان</small><b data-t="address">مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال</b></div></li>
+          <li><span class="c-ico"><svg viewBox="0 0 24 24"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/></svg></span><div><small data-t="lbl_phone">واتساب واتصال</small><b dir="ltr">+961 70 081 511</b></div></li>
+          <li><span class="c-ico"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg></span><div><small data-t="lbl_follow">تابعنا</small><b><a href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener" dir="ltr">@gallery_mohd_alzarif</a></b></div></li>
+        </ul>
+        <div class="acts"><a class="pill gold" data-maps target="_blank" rel="noopener" data-t="directions">الاتجاهات</a><a class="pill line" data-wa target="_blank" rel="noopener" data-t="whatsapp">واتساب</a><a class="pill line" href="tel:+96170081511" data-t="call">اتصال</a></div>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="shell foot-grid">
-    <div class="f-brand"><img src="assets/img/logo-stacked.svg" alt="Gallery Mohamad Al Zarif" width="120" height="128" loading="lazy"><p data-t="f_about">غاليري محمد الظريف للمفروشات. غرف نوم، صالونات، سفرة وتخزين لكل البيت.</p></div>
-    <div><h4 data-t="categories">الأقسام</h4><ul data-foot-cats></ul></div>
-    <div><h4 data-t="f_help">مساعدة</h4><ul><li><a data-wa target="_blank" rel="noopener" data-t="u1_t">اطلب على واتساب</a></li><li><a href="#offers" data-t="nav_offers">عروض الأسبوع</a></li><li><a href="#visit" data-t="nav_visit">زورونا</a></li><li><a href="tel:+96170081511" data-t="call">اتصال</a></li></ul></div>
-    <div><h4 data-t="f_contact">تواصل معنا</h4><ul><li dir="ltr" class="f-num">+961 70 081 511</li><li data-t="address">مفرق درب السيم، طريق مغدوشة العام، قرب محطة توتال</li><li><a href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">Instagram</a> · <a href="https://linktr.ee/gallery_mohd_alzarif" target="_blank" rel="noopener">Linktree</a></li></ul></div>
+  <div class="wrap foot-in">
+    <div class="f-col f-brand">
+      <img src="assets/img/logo-stacked.svg" alt="Gallery Mohamad Al Zarif" width="132" height="141" loading="lazy">
+      <h4 data-t="connect">تواصل معنا</h4>
+      <a href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/></svg><span dir="ltr">@gallery_mohd_alzarif</span></a>
+      <a href="tel:+96170081511"><svg viewBox="0 0 24 24"><path d="M6.6 3.5h3l1.5 4.3-2 1.4a11 11 0 0 0 5.7 5.7l1.4-2 4.3 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z"/></svg><span dir="ltr">+961 70 081 511</span></a>
+    </div>
+    <div class="f-col f-links"><h4 data-t="quick">روابط سريعة</h4><ul data-foot-links></ul></div>
   </div>
-  <div class="shell fine"><span>© <span data-year>2026</span> Gallery Mohamad Al Zarif</span></div>
+  <div class="fine"><span>© <span data-year>2026</span> · <span data-t="rights">كل الحقوق محفوظة</span> · GALLERY MOHAMAD AL ZARIF</span></div>
 </footer>
 
 <!-- Mobile menu -->
 <div class="scrim" data-close-all hidden></div>
-<aside class="menu" aria-hidden="true"><div class="drawer-top"><img src="assets/img/logo-horizontal.svg" alt="" height="40"><button class="icon-btn" type="button" data-close-all aria-label="Close">✕</button></div><ul data-menu-list></ul></aside>
+<aside class="menu" aria-hidden="true"><div class="drawer-top"><img src="assets/img/logo-horizontal.svg" alt="" height="44"><button class="ico" type="button" data-close-all aria-label="Close">✕</button></div><ul data-menu-list></ul></aside>
 
 <!-- Order list drawer -->
 <aside class="drawer" aria-labelledby="order-title" aria-hidden="true">
-  <div class="drawer-top"><h2 id="order-title" data-t="order_title">طلبي</h2><button class="icon-btn" type="button" data-close-all aria-label="Close">✕</button></div>
+  <div class="drawer-top"><h2 id="order-title" data-t="order_title">طلبي</h2><button class="ico" type="button" data-close-all aria-label="Close">✕</button></div>
   <div class="drawer-body">
     <ul class="lines" data-lines></ul>
-    <div class="empty" data-empty><p data-t="empty">قائمة طلبك فاضية. تصفّح المعرض وزيد القطع اللي عجبتك.</p><a class="btn black" href="#shop" data-t="shop_now">تسوّق الآن</a></div>
+    <div class="empty" data-empty><p data-t="empty">قائمة طلبك فاضية. تصفّح المعرض وزيد القطع اللي عجبتك.</p><a class="pill gold" href="#shop" data-t="shop_now">تسوّق الآن</a></div>
     <form class="order-form" data-order-form novalidate>
       <div class="field"><label for="o-name" data-t="f_name">الاسم</label><input id="o-name" name="name" autocomplete="name"></div>
       <div class="field"><label for="o-phone" data-t="f_phone">رقم الهاتف</label><input id="o-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+961" dir="ltr"></div>
       <div class="field"><label for="o-area" data-t="f_area">المنطقة</label><input id="o-area" name="area" data-t-ph="f_area_ph" placeholder="صيدا، مغدوشة…"></div>
       <div class="field"><label for="o-note" data-t="f_note">ملاحظة</label><input id="o-note" name="note" data-t-ph="f_note_ph" placeholder="لون، مقاس، أي سؤال…"></div>
       <p class="msg" role="status" data-msg></p>
-      <a class="btn black wide" data-send target="_blank" rel="noopener" data-t="send_order">ابعت الطلب على واتساب</a>
+      <a class="pill gold wide" data-send target="_blank" rel="noopener" data-t="send_order">ابعت الطلب على واتساب</a>
     </form>
   </div>
 </aside>
