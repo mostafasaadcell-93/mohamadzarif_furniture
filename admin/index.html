@@ -176,6 +176,10 @@ select option{background:#1d1d1d}
         <div class="field"><label for="eCat">Category <span>· القسم</span></label><select id="eCat"></select></div>
         <div class="field"><label for="eCode">Code / model <span>· الكود</span></label><input type="text" id="eCode" placeholder="e.g. MZ-120"></div>
       </div>
+      <div class="g2">
+        <div class="field"><label for="eDar">Description in Arabic <span>· الوصف</span></label><textarea id="eDar" dir="rtl" placeholder="وصف قصير للقطعة"></textarea></div>
+        <div class="field"><label for="eDen">Description in English</label><textarea id="eDen" placeholder="A short description of the piece"></textarea></div>
+      </div>
       <div class="field"><label for="ePrice">Price <span>· السعر (optional)</span></label><input type="text" id="ePrice" placeholder="e.g. 650$  ·  leave empty to show “Ask for the price”"></div>
       <div class="sec">
         <h3>Photos <span style="color:var(--muted);font-weight:400">· الصور</span></h3>
@@ -185,6 +189,7 @@ select option{background:#1d1d1d}
       <div class="sec">
         <label class="check"><input type="checkbox" id="eFeat"> Show in “Most wanted · الأكثر طلبًا”</label>
         <label class="check"><input type="checkbox" id="eFresh"> Show in “New in · وصل حديثًا”</label>
+        <label class="check"><input type="checkbox" id="eCover"> Showroom photos (fill the whole frame) · صور من المعرض</label>
         <label class="check"><input type="checkbox" id="eHide"> Hide from the website (keep as draft) · إخفاء</label>
       </div>
       <p class="err" id="edErr" hidden></p>
@@ -399,7 +404,7 @@ function openEditor(p) {
   ed = { p, isNew: !p, photos: [] };
   if (p) { const col = {}; (p.colors || []).forEach(c => col[c.i] = c); ed.photos = p.imgs.map((f, i) => ({ file: f, ar: col[i] ? col[i].ar : "", en: col[i] ? col[i].en : "" })); }
   $("edTitle").textContent = p ? "Edit product · تعديل" : "Add product · منتج جديد";
-  $("eAr").value = p ? p.ar : ""; $("eEn").value = p ? p.en : ""; $("eCode").value = p ? p.code || "" : ""; $("ePrice").value = p ? p.price || "" : "";
+  $("eAr").value = p ? p.ar : ""; $("eEn").value = p ? p.en : ""; $("eCode").value = p ? p.code || "" : ""; $("ePrice").value = p ? p.price || "" : ""; $("eDar").value = p ? p.dar || "" : ""; $("eDen").value = p ? p.den || "" : ""; $("eCover").checked = p ? !!p.cover : true;
   $("eCat").value = p ? p.cat : ($("fCat").value || DATA.cats[0].id);
   $("eFeat").checked = !!(p && p.feat); $("eFresh").checked = p ? !!p.fresh : true; $("eHide").checked = !!(p && p.hide);
   $("edDelete").hidden = !p; $("edErr").hidden = true; renderPhotos();
@@ -433,6 +438,8 @@ $("edSave").addEventListener("click", async () => {
   const old = ed.p, isNew = ed.isNew, p = isNew ? { id: "mz-" + slug(en || "item") + "-" + rid() } : { ...old };
   p.ar = ar || en; p.en = en || ar; p.code = $("eCode").value.trim(); p.cat = $("eCat").value;
   const price = $("ePrice").value.trim(); price ? p.price = price : delete p.price;
+  const dar = $("eDar").value.trim(), den = $("eDen").value.trim(); dar ? p.dar = dar : delete p.dar; den ? p.den = den : delete p.den;
+  $("eCover").checked ? p.cover = 1 : delete p.cover;
   $("eFeat").checked ? p.feat = 1 : delete p.feat; $("eFresh").checked ? p.fresh = 1 : delete p.fresh; $("eHide").checked ? p.hide = 1 : delete p.hide;
   $("edSave").disabled = true; const images = [];
   try {

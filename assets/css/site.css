@@ -325,3 +325,9 @@ details p { margin: 0 0 1rem; color: var(--muted); font-size: 0.92rem; }
 .c-price { justify-self: start; margin-top: 0.35rem; color: var(--gold); font-weight: 600; }
 @media (max-width: 1000px) { .offers { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .offers { grid-template-columns: 1fr; } .offers-empty { grid-template-columns: 1fr; justify-items: start; } }
+
+/* Real showroom photos fill their frame */
+.c-img.cover img { object-fit: cover; padding: 0; mix-blend-mode: normal; }
+.main-shot.cover { aspect-ratio: 4 / 5; }
+.main-shot.cover img, .thumbs.cover img { object-fit: cover; padding: 0; mix-blend-mode: normal; }
+.p-desc { margin: 1rem 0 0; color: #c9c4bb; line-height: 1.75; max-width: 34em; }

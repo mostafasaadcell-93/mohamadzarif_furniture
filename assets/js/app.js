@@ -67,7 +67,7 @@
   const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
   function card(p) {
     const second = p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], true) + '" alt="" loading="lazy">' : "";
-    return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + "</a>" +
+    return '<article class="card"><a class="c-img' + (p.cover ? " cover" : "") + '" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + "</a>" +
       '<button class="c-add" type="button" data-add="' + p.id + '" aria-label="' + esc(t("add")) + '">' + plus + "</button>" +
       '<a class="c-body" href="#p-' + p.id + '"><span class="c-cat">' + esc(catName(p.cat)) + '</span><span class="c-name">' + esc(nm(p)) + '</span><span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
       (p.price ? '<span class="c-price" dir="ltr">' + esc(p.price) + "</span>" : '<a class="c-ask" target="_blank" rel="noopener" href="' + wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code) + '">' + esc(t("ask_price")) + "</a>") + "</article>";
@@ -144,9 +144,10 @@
     const box = $("[data-pdp]");
     const draw = () => {
       box.innerHTML =
-        '<div class="pdp-media">' + (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") +
-        '<div class="main-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div></div>' +
+        '<div class="pdp-media">' + (p.imgs.length > 1 ? '<div class="thumbs' + (p.cover ? " cover" : "") + '">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") +
+        '<div class="main-shot' + (p.cover ? " cover" : "") + '"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div></div>' +
         '<div class="pdp-info"><p class="p-cat">' + esc(catName(p.cat)) + '</p><h1 class="p-name">' + esc(nm(p)) + '</h1><p class="p-code" dir="ltr">' + esc(t("code")) + " " + esc(p.code) + "</p>" +
+        ((lang === "ar" ? p.dar : p.den) ? '<p class="p-desc">' + esc(lang === "ar" ? p.dar : p.den) + "</p>" : "") +
         '<p class="p-price"' + (p.price ? ' dir="ltr"' : "") + ">" + esc(p.price || t("ask_price")) + "</p>" +
         (p.colors.length ? '<p class="lbl">' + esc(t("colour")) + ": <b>" + esc(nm(p.colors[colour])) + '</b></p><div class="swatches">' + p.colors.map((c, i) => '<button type="button" class="sw" data-col="' + i + '" aria-pressed="' + (i === colour) + '">' + esc(nm(c)) + "</button>").join("") + "</div>" : "") +
         '<p class="lbl">' + esc(t("qty")) + '</p><div class="buy"><div class="stepper"><button type="button" data-q="-1" aria-label="-">−</button><span>' + qty + '</span><button type="button" data-q="1" aria-label="+">+</button></div><button class="btn black grow" type="button" data-add-pdp>' + esc(t("add")) + "</button></div>" +
