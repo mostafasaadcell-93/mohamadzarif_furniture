@@ -87,7 +87,8 @@
   /* ---------- Cards ---------- */
   const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 11.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5 8Zm4 0V7a3 3 0 0 1 6 0v1M12 11.5v5M9.5 14h5"/></svg>';
   const waIco = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.4 18.6Z"/><path d="M9.3 8.6c.3 2.7 2.4 4.8 5.1 5.4l1-1.2 1.9.8-.4 1.8c-4.4.2-8-3.4-8-7.8l1.8-.4.8 1.9Z"/></svg>';
-  const askLink = (p) => wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code);
+  const link = (p) => location.origin + location.pathname + "#p-" + p.id; /* product page URL for WhatsApp messages */
+  const askLink = (p) => wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + "\n" + link(p));
   function card(p) {
     const second = p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], true) + '" alt="" loading="lazy">' : "";
     return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + '<span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
@@ -97,7 +98,7 @@
   function offerCard(o) {
     const p = o.pid && byId[o.pid];
     const pic = o.img ? img(o.img) : p ? img(p.imgs[0]) : "";
-    const text = t("offer_hello") + "\n" + nm(o) + (o.price ? " · " + o.price : "") + (p ? "\n" + nm(p) + " · " + p.code : "");
+    const text = t("offer_hello") + "\n" + nm(o) + (o.price ? " · " + o.price : "") + (p ? "\n" + nm(p) + " · " + p.code + "\n" + link(p) : "");
     return '<article class="offer"><div class="o-img">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy">' : "") + '<span class="o-tag">' + esc(t("offer_tag")) + "</span>" +
       (o.price ? '<span class="o-price" dir="ltr">' + (o.was ? "<s>" + esc(o.was) + "</s>" : "") + esc(o.price) + "</span>" : "") + "</div>" +
       '<div class="o-body"><h3>' + esc(nm(o)) + "</h3>" + ((lang === "ar" ? o.dar : o.den) ? "<p>" + esc(lang === "ar" ? o.dar : o.den) + "</p>" : "") +
@@ -170,7 +171,7 @@
     $("[data-pcrumbs]").innerHTML = '<a href="#home">' + esc(t("nav_home")) + '</a><span>/</span><a href="#shop' + (ACTIVE.length > 1 ? "-" + p.cat : "") + '">' + esc(ACTIVE.length > 1 ? catName(p.cat) : shopLabel()) + "</a><span>/</span><span>" + esc(nm(p)) + "</span>";
     const box = $("[data-pdp]");
     const draw = () => {
-      const msg = wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : ""));
+      const msg = wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : "") + "\n" + link(p));
       box.innerHTML =
         '<div class="pd-media"><div class="main-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div>' +
         (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") + "</div>" +
@@ -209,7 +210,7 @@
   document.addEventListener("click", (e) => { const a = e.target.closest("[data-add]"); if (a) addToOrder(a.dataset.add); });
   function orderText() {
     const F = $("[data-order-form]").elements;
-    const lines = order.map((l, i) => { const p = byId[l.id]; return (i + 1) + ". " + nm(p) + " (" + p.code + ")" + (l.c >= 0 ? " · " + nm(p.colors[l.c]) : "") + " × " + l.q; });
+    const lines = order.map((l, i) => { const p = byId[l.id]; return (i + 1) + ". " + nm(p) + " (" + p.code + ")" + (l.c >= 0 ? " · " + nm(p.colors[l.c]) : "") + " × " + l.q + "\n   " + link(p); });
     return [t("hello"), ""].concat(lines).concat(["", t("f_name") + ": " + F.name.value.trim(), t("f_phone") + ": " + F.phone.value.trim()])
       .concat(F.area.value.trim() ? [t("f_area") + ": " + F.area.value.trim()] : []).concat(F.note.value.trim() ? [t("f_note") + ": " + F.note.value.trim()] : []).join("\n");
   }
