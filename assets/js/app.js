@@ -19,16 +19,16 @@
 
   /* ---------- Language ---------- */
   const T = {
-    skip: ["تخطّي", "Skip"], nav_home: ["الرئيسية", "Home"], nav_shop: ["الصالونات", "Salons"], nav_all: ["كل المنتجات", "All products"], nav_about: ["من نحن", "About us"], nav_visit: ["زورونا", "Visit us"], nav_contact: ["تواصل معنا", "Contact us"],
+    skip: ["تخطّي", "Skip"], tour_k: ["جولة بالمعرض", "Showroom tour"], tour_t1: ["أهلا فيك بغاليري محمد الظريف", "Welcome to Gallery Mohamad Al Zarif"], tour_t2: ["قطع بتشوفها وبتجرّبها على الطبيعة", "Pieces you can see and try for real"], tour_t3: ["زورنا على طريق مغدوشة", "Visit us on the Maghdouche road"], tour_hint: ["مرّر لتكمّل الجولة", "Scroll to continue the tour"], tour_end: ["ادخل على المعرض", "Enter the gallery"], nav_home: ["الرئيسية", "Home"], nav_shop: ["الصالونات", "Salons"], nav_all: ["كل المنتجات", "All products"], nav_about: ["من نحن", "About us"], nav_visit: ["زورونا", "Visit us"], nav_contact: ["تواصل معنا", "Contact us"],
     all: ["كل المنتجات", "All products"],
-    hero_k: ["معرض مفروشات · صالونات وكنب زاوية", "Furniture showroom · salons & corner sofas"],
+    hero_k: ["معرض مفروشات · صالونات، غرف نوم وسفرة", "Furniture showroom · salons, bedrooms & dining"],
     hero_t: ["فخامة <em>بتليق ببيتك</em>", "Luxury that <em>suits your home</em>"],
-    hero_d: ["صالونات مختارة بعناية، معروضة بمعرضنا على طريق مغدوشة. تعا شوفها وجرّبها على الطبيعة.", "Hand-picked salons on display at our showroom on the Maghdouche road. Come see them and try them for real."],
-    explore: ["تصفّح الصالونات", "Explore salons"], latest: ["أحدث الصالونات", "Our latest salons"],
+    hero_d: ["قطع مختارة بعناية، معروضة بمعرضنا على طريق مغدوشة. تعا شوفها وجرّبها على الطبيعة.", "Hand-picked pieces on display at our showroom on the Maghdouche road. Come see them and try them for real."],
+    explore: ["تصفّح المعرض", "Explore the gallery"], latest: ["وصل حديثًا", "New arrivals"],
     about_t: ["من نحن", "About us"],
-    about_d: ["غاليري محمد الظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وكنب زاوية بتصاميم عصرية وقعدة مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.", "Gallery Mohamad Al Zarif is a furniture showroom on the Maghdouche main road, at the Darb El Sim junction. We pick salons and corner sofas with modern designs and comfortable seating, and every piece is on our floor so you can see it and try it before you decide."],
-    visit_cta: ["زورونا بالمعرض", "Visit the showroom"], inside: ["من داخل المعرض", "Inside the showroom"], all_salons: ["كل الصالونات", "All salons"],
-    view_all: ["شوف كل الـ {n} قطع", "View all {n} pieces"],
+    about_d: ["غاليري محمد الظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وغرف نوم وسفرة بتصاميم عصرية وخامات مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.", "Gallery Mohamad Al Zarif is a furniture showroom on the Maghdouche main road, at the Darb El Sim junction. We pick salons, bedrooms and dining sets with modern designs and comfortable materials, and every piece is on our floor so you can see it and try it before you decide."],
+    visit_cta: ["زورونا بالمعرض", "Visit the showroom"], inside: ["من داخل المعرض", "Inside the showroom"], by_room: ["أقسام المعرض", "Shop by room"], all_salons: ["كل الصالونات", "All salons"], all_items: ["كل المنتجات", "All products"],
+    view_all: ["شوف كل الـ {n} {u}", "View all {n} pieces"],
     visit_title: ["زورونا بالمعرض", "Visit our showroom"], vb_d: ["كل القطع معروضة على الطبيعة", "Every piece is on display"],
     vb_place: ["مفرق درب السيم<br>طريق مغدوشة العام", "Darb El Sim junction<br>Maghdouche main road"], vb_near: ["قرب محطة توتال", "Near the Total station"],
     visit_text: ["كل القطع معروضة بالمعرض. تعا شوفها وجرّبها، وفريقنا بيساعدك تختار.", "Every piece is on our showroom floor. Come see it, try it, and our team will help you choose."],
@@ -67,7 +67,7 @@
     $$("[data-maps]").forEach((a) => (a.href = MAPS));
     $("[data-year]").textContent = new Date().getFullYear();
   }
-  $("[data-lang]").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mz-lang", lang); } catch (e) {} applyLang(); renderAll(); route(); });
+  $("[data-lang]").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mz-lang", lang); } catch (e) {} applyLang(); renderAll(); route(); sync(); });
 
   /* ---------- Intro ---------- */
   const root = document.documentElement;
@@ -83,6 +83,47 @@
     $("[data-skip]").addEventListener("click", endIntro);
     $(".intro").addEventListener("click", endIntro);
   }
+
+  /* ---------- Showroom tour reel: one video per scroll ---------- */
+  const TOUR = [
+    { v: "tour-1", hd: true, t: "tour_t1", act: '<a class="pill gold" href="#shop" data-t="explore"></a>' },
+    { v: "tour-2", hd: true, at: 3, t: "tour_t2", act: '<a class="pill line" data-wa target="_blank" rel="noopener" data-t="whatsapp"></a>' },
+    { v: "tour-3", hd: false, at: 4, t: "tour_t3", act: '<a class="pill gold" data-maps target="_blank" rel="noopener" data-t="directions"></a>' }
+  ];
+  const big = matchMedia("(min-width: 821px)").matches && !(navigator.connection && navigator.connection.saveData);
+  const track = $("[data-reel-track]"), reelEl = $("[data-reel]");
+  track.innerHTML = TOUR.map((c, i) => '<article class="clip" data-clip="' + i + '"><div class="clip-bg" style="background-image:url(assets/media/' + c.v + '.jpg)"></div>' +
+    '<div class="clip-frame"><video muted playsinline loop preload="none" poster="assets/media/' + c.v + '.jpg" data-src="assets/media/' + c.v + (c.hd ? (big ? "-1440" : "-1080") : "-720") + ".mp4" + (c.at ? "#t=" + c.at : "") + '"></video></div>' +
+    '<div class="clip-copy"><p class="clip-n reveal-in"><b>0' + (i + 1) + "</b><span>/ 0" + TOUR.length + '</span></p><p class="clip-k reveal-in" data-t="tour_k"></p><h2 class="clip-t reveal-in" data-t="' + c.t + '"></h2><div class="clip-acts reveal-in">' + c.act + "</div></div></article>").join("");
+  $("[data-reel-dots]").innerHTML = TOUR.map((_, i) => '<button type="button" aria-label="' + (i + 1) + '" data-clip-go="' + i + '"></button>').join("");
+  const clips = $$(".clip", track), vids = clips.map((c) => $("video", c));
+  let cur = 0, reelSeen = true, wheelLock = false;
+  const load = (i) => { const v = vids[i]; if (v && !v.src) { v.src = v.dataset.src; v.load(); } };
+  function sync() {
+    clips.forEach((c, i) => c.classList.toggle("on", i === cur));
+    $$("[data-clip-go]").forEach((d, i) => d.setAttribute("aria-current", String(i === cur)));
+    $("[data-reel-hint]").textContent = t(cur < TOUR.length - 1 ? "tour_hint" : "tour_end");
+    load(cur); load(cur + 1);
+    vids.forEach((v, i) => { if (i === cur && reelSeen) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause(); });
+  }
+  const go = (i) => track.scrollTo({ top: Math.max(0, Math.min(TOUR.length - 1, i)) * track.clientHeight, behavior: reduce ? "auto" : "smooth" });
+  if ("IntersectionObserver" in window) {
+    const cio = new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { cur = +en.target.dataset.clip; sync(); } }), { root: track, threshold: 0.6 });
+    clips.forEach((c) => cio.observe(c));
+    new IntersectionObserver((es) => { reelSeen = es[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(reelEl);
+  }
+  /* a wheel notch moves exactly one video; past the last one the page scrolls on */
+  track.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) < 4 || scrollY > 4) return;
+    const dir = e.deltaY > 0 ? 1 : -1;
+    if ((dir > 0 && cur === TOUR.length - 1) || (dir < 0 && cur === 0)) return;
+    e.preventDefault(); if (wheelLock) return; wheelLock = true; go(cur + dir); setTimeout(() => (wheelLock = false), 850);
+  }, { passive: false });
+  document.addEventListener("click", (e) => {
+    const d = e.target.closest("[data-clip-go]"); if (d) go(+d.dataset.clipGo);
+    if (e.target.closest("[data-reel-next]")) { if (cur < TOUR.length - 1) go(cur + 1); else { const h = $("#hero"); scrollTo({ top: h.getBoundingClientRect().top + scrollY - topbarH(), behavior: "smooth" }); } }
+  });
+  const topbarH = () => $(".top").offsetHeight;
 
   /* ---------- Cards ---------- */
   const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 11.1a1 1 0 0 1-1 .9H7.1a1 1 0 0 1-1-.9L5 8Zm4 0V7a3 3 0 0 1 6 0v1M12 11.5v5M9.5 14h5"/></svg>';
@@ -117,10 +158,21 @@
     $("[data-dots]").innerHTML = SLIDES.map((_, i) => '<button type="button" aria-label="' + (i + 1) + '" data-dot="' + i + '" aria-current="' + (i === si) + '"></button>').join("");
     const fresh = PRODUCTS.filter((p) => p.fresh);
     $("[data-latest]").innerHTML = (fresh.length ? fresh : PRODUCTS).slice().reverse().slice(0, 10).map(card).join("");
-    const arches = (PRODUCTS.filter((p) => p.cover).length >= 3 ? PRODUCTS.filter((p) => p.cover) : PRODUCTS).slice(-3);
-    $("[data-arches]").innerHTML = arches.map((p) => '<a class="arch" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"><span>' + esc(nm(p)) + "</span></a>").join("");
-    $("[data-home-grid]").innerHTML = PRODUCTS.slice(0, 8).map(card).join("");
-    $("[data-view-all]").textContent = t("view_all").replace("{n}", PRODUCTS.length);
+    if (ACTIVE.length > 1) { /* one arch per room, showing its newest piece */
+      $("[data-arches-title]").textContent = t("by_room");
+      $("[data-arches]").innerHTML = ACTIVE.map((c) => { const inCat = PRODUCTS.filter((p) => p.cat === c.id); const p = inCat[inCat.length - 1];
+        return '<a class="arch" href="#shop-' + c.id + '"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"><span>' + esc(nm(c)) + "</span></a>"; }).join("");
+    } else {
+      $("[data-arches-title]").textContent = t("inside");
+      const arches = (PRODUCTS.filter((p) => p.cover).length >= 3 ? PRODUCTS.filter((p) => p.cover) : PRODUCTS).slice(-3);
+      $("[data-arches]").innerHTML = arches.map((p) => '<a class="arch" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="" loading="lazy"><span>' + esc(nm(p)) + "</span></a>").join("");
+    }
+    /* home grid: take turns between rooms so every room shows up */
+    const pools = ACTIVE.map((c) => PRODUCTS.filter((p) => p.cat === c.id)), mix = [];
+    for (let i = 0; mix.length < Math.min(8, PRODUCTS.length); i++) pools.forEach((pl) => { if (pl[i] && mix.length < 8) mix.push(pl[i]); });
+    $("[data-home-grid]").innerHTML = mix.map(card).join("");
+    $("[data-grid-title]").textContent = ACTIVE.length > 1 ? t("all_items") : t("all_salons");
+    $("[data-view-all]").textContent = t("view_all").replace("{n}", PRODUCTS.length).replace("{u}", PRODUCTS.length > 10 ? "قطعة" : "قطع");
     const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="pill line" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
     $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); });
     renderOrder();
@@ -283,5 +335,5 @@
   }
   addEventListener("hashchange", route);
 
-  applyLang(); renderAll(); route();
+  applyLang(); renderAll(); route(); sync();
 }

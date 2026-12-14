@@ -50,7 +50,13 @@
 <main id="app">
   <!-- HOME -->
   <section class="view" data-view="home">
-    <section class="hero">
+    <!-- Showroom tour: 3 full-height videos, one per scroll -->
+    <section class="reel" data-reel aria-label="Showroom tour">
+      <div class="reel-track" data-reel-track></div>
+      <div class="reel-dots" data-reel-dots></div>
+      <button class="reel-next" type="button" data-reel-next><span data-reel-hint></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+    </section>
+    <section class="hero" id="hero">
       <span class="blob b-gold" aria-hidden="true"></span><span class="blob b-wave" aria-hidden="true"></span><span class="blob b-dot" aria-hidden="true"></span><span class="blob b-half" aria-hidden="true"></span>
       <div class="wrap hero-in">
         <div class="hero-copy">
@@ -90,7 +96,7 @@
 
     <section class="sec reveal">
       <div class="wrap">
-        <h2 class="title" data-t="inside">من داخل المعرض</h2>
+        <h2 class="title" data-arches-title>من داخل المعرض</h2>
         <div class="arches" data-arches></div>
       </div>
     </section>
@@ -104,7 +110,7 @@
 
     <section class="sec pt0 reveal">
       <div class="wrap">
-        <h2 class="title" data-t="all_salons">كل الصالونات</h2>
+        <h2 class="title" data-grid-title>كل الصالونات</h2>
         <div class="grid" data-home-grid></div>
         <div class="center"><a class="pill gold" href="#shop" data-view-all></a></div>
       </div>
