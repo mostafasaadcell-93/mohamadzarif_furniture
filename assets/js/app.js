@@ -19,14 +19,14 @@
 
   /* ---------- Language ---------- */
   const T = {
-    skip: ["تخطّي", "Skip"], tour_k: ["جولة بالمعرض", "Showroom tour"], tour_t1: ["أهلا فيك بغاليري محمد الظريف", "Welcome to Gallery Mohamad Al Zarif"], tour_t2: ["قطع بتشوفها وبتجرّبها على الطبيعة", "Pieces you can see and try for real"], tour_t3: ["زورنا على طريق مغدوشة", "Visit us on the Maghdouche road"], tour_hint: ["مرّر لتكمّل الجولة", "Scroll to continue the tour"], tour_end: ["ادخل على المعرض", "Enter the gallery"], nav_home: ["الرئيسية", "Home"], nav_shop: ["الصالونات", "Salons"], nav_all: ["كل المنتجات", "All products"], nav_about: ["من نحن", "About us"], nav_visit: ["زورونا", "Visit us"], nav_contact: ["تواصل معنا", "Contact us"],
+    skip: ["تخطّي", "Skip"], tour_k: ["جولة بالمعرض", "Showroom tour"], tour_t1: ["أهلا فيك بكاليري محمد ظريف", "Welcome to Gallery Mohamad Al Zarif"], tour_t2: ["قطع بتشوفها وبتجرّبها على الطبيعة", "Pieces you can see and try for real"], tour_t3: ["زورنا على طريق مغدوشة", "Visit us on the Maghdouche road"], tour_hint: ["مرّر لتكمّل الجولة", "Scroll to continue the tour"], tour_end: ["ادخل على المعرض", "Enter the gallery"], nav_home: ["الرئيسية", "Home"], nav_shop: ["الصالونات", "Salons"], nav_all: ["كل المنتجات", "All products"], nav_about: ["من نحن", "About us"], nav_visit: ["زورونا", "Visit us"], nav_contact: ["تواصل معنا", "Contact us"],
     all: ["كل المنتجات", "All products"],
     hero_k: ["معرض مفروشات · صالونات، غرف نوم وسفرة", "Furniture showroom · salons, bedrooms & dining"],
     hero_t: ["فخامة <em>بتليق ببيتك</em>", "Luxury that <em>suits your home</em>"],
     hero_d: ["قطع مختارة بعناية، معروضة بمعرضنا على طريق مغدوشة. تعا شوفها وجرّبها على الطبيعة.", "Hand-picked pieces on display at our showroom on the Maghdouche road. Come see them and try them for real."],
     explore: ["تصفّح المعرض", "Explore the gallery"], latest: ["وصل حديثًا", "New arrivals"],
     about_t: ["من نحن", "About us"],
-    about_d: ["غاليري محمد الظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وغرف نوم وسفرة بتصاميم عصرية وخامات مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.", "Gallery Mohamad Al Zarif is a furniture showroom on the Maghdouche main road, at the Darb El Sim junction. We pick salons, bedrooms and dining sets with modern designs and comfortable materials, and every piece is on our floor so you can see it and try it before you decide."],
+    about_d: ["كاليري محمد ظريف، معرض مفروشات على طريق مغدوشة العام عند مفرق درب السيم. منختار صالونات وغرف نوم وسفرة بتصاميم عصرية وخامات مريحة، وكل قطعة معروضة بالمعرض لتشوفها وتجرّبها قبل ما تقرر.", "Gallery Mohamad Al Zarif is a furniture showroom on the Maghdouche main road, at the Darb El Sim junction. We pick salons, bedrooms and dining sets with modern designs and comfortable materials, and every piece is on our floor so you can see it and try it before you decide."],
     visit_cta: ["زورونا بالمعرض", "Visit the showroom"], inside: ["من داخل المعرض", "Inside the showroom"], by_room: ["أقسام المعرض", "Shop by room"], all_salons: ["كل الصالونات", "All salons"], all_items: ["كل المنتجات", "All products"],
     view_all: ["شوف كل الـ {n} {u}", "View all {n} pieces"],
     visit_title: ["زورونا بالمعرض", "Visit our showroom"], vb_d: ["كل القطع معروضة على الطبيعة", "Every piece is on display"],
@@ -52,7 +52,7 @@
     offers_empty_t: ["ما في عروض هالأسبوع بعد", "No offers this week yet"], offers_empty_d: ["العروض الجديدة بتنزل هون كل أسبوع. تابعنا على إنستغرام لتعرف أول بأول.", "New offers land here every week. Follow us on Instagram to hear first."],
     follow_ig: ["تابعنا على إنستغرام", "Follow us on Instagram"], all_offers: ["كل العروض", "All offers"], order_offer: ["اطلب العرض على واتساب", "Order this offer on WhatsApp"], view_piece: ["شوف القطعة", "View the piece"],
     offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"], o_photo: ["صورة", "Photo"], o_video: ["فيديو", "Video"],
-    hello: ["مرحبا، حابب أطلب من غاليري محمد الظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."]
+    hello: ["مرحبا، حابب أطلب من كاليري محمد ظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."]
   };
   let lang = document.documentElement.lang === "en" ? "en" : "ar";
   const t = (k) => (T[k] ? T[k][lang === "ar" ? 0 : 1] : k);
