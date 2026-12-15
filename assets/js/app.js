@@ -51,7 +51,7 @@
     nav_offers: ["عروض الأسبوع", "Weekly offers"], offers_t: ["عروض الأسبوع", "Weekly offers"], offers_lead: ["عروض خاصة لفترة محدودة. لحق حالك قبل ما تخلص الكمية.", "Special prices for a limited time. Grab them before they're gone."],
     offers_empty_t: ["ما في عروض هالأسبوع بعد", "No offers this week yet"], offers_empty_d: ["العروض الجديدة بتنزل هون كل أسبوع. تابعنا على إنستغرام لتعرف أول بأول.", "New offers land here every week. Follow us on Instagram to hear first."],
     follow_ig: ["تابعنا على إنستغرام", "Follow us on Instagram"], all_offers: ["كل العروض", "All offers"], order_offer: ["اطلب العرض على واتساب", "Order this offer on WhatsApp"], view_piece: ["شوف القطعة", "View the piece"],
-    offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"],
+    offer_hello: ["مرحبا، حابب اطلب هالعرض:", "Hello, I'd like this offer:"], offer_tag: ["عرض", "Offer"], o_photo: ["صورة", "Photo"], o_video: ["فيديو", "Video"],
     hello: ["مرحبا، حابب أطلب من غاليري محمد الظريف:", "Hello, I'd like to order from Gallery Mohamad Al Zarif:"], ask_hello: ["مرحبا، قديش سعر هالقطعة؟", "Hello, what's the price of this piece?"], hi: ["مرحبا، عندي سؤال عن المفروشات.", "Hello, I have a question about your furniture."]
   };
   let lang = document.documentElement.lang === "en" ? "en" : "ar";
@@ -140,11 +140,24 @@
     const p = o.pid && byId[o.pid];
     const pic = o.img ? img(o.img) : p ? img(p.imgs[0]) : "";
     const text = t("offer_hello") + "\n" + nm(o) + (o.price ? " · " + o.price : "") + (p ? "\n" + nm(p) + " · " + p.code + "\n" + link(p) : "");
-    return '<article class="offer"><div class="o-img">' + (pic ? '<img src="' + pic + '" alt="" loading="lazy">' : "") + '<span class="o-tag">' + esc(t("offer_tag")) + "</span>" +
+    const vm = !!(o.vid && o.vmain);
+    const vid = !o.vid ? "" : vm ? '<video playsinline controls preload="none" poster="assets/media/' + o.vid + '.jpg" src="assets/media/' + o.vid + '.mp4"></video>' :
+      '<video playsinline controls preload="none" poster="assets/media/' + o.vid + '.jpg" data-src="assets/media/' + o.vid + '.mp4" hidden></video>' +
+      '<div class="o-switch"><button type="button" data-om="pic" aria-pressed="true">' + esc(t("o_photo")) + '</button><button type="button" data-om="vid" aria-pressed="false">▶ ' + esc(t("o_video")) + "</button></div>";
+    return '<article class="offer' + (o.vid ? " has-vid" : "") + (vm ? " vid-main" : "") + '"><div class="o-img">' + (pic && !vm ? '<img src="' + pic + '" alt="" loading="lazy">' : "") + vid + '<span class="o-tag">' + esc(t("offer_tag")) + "</span>" +
       (o.price ? '<span class="o-price" dir="ltr">' + (o.was ? "<s>" + esc(o.was) + "</s>" : "") + esc(o.price) + "</span>" : "") + "</div>" +
       '<div class="o-body"><h3>' + esc(nm(o)) + "</h3>" + ((lang === "ar" ? o.dar : o.den) ? "<p>" + esc(lang === "ar" ? o.dar : o.den) + "</p>" : "") +
       '<div class="o-acts"><a class="pill gold" target="_blank" rel="noopener" href="' + wa(text) + '">' + esc(t("order_offer")) + "</a>" + (p ? '<a class="more" href="#p-' + p.id + '">' + esc(t("view_piece")) + "</a>" : "") + "</div></div></article>";
   }
+
+  /* offer cards with a video: switch between the photo and the video (a tap, so sound can play) */
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-om]"); if (!b) return;
+    const box = b.closest(".o-img"), v = $("video", box), im = $("img", box), showVid = b.dataset.om === "vid";
+    $$("[data-om]", box).forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    v.hidden = !showVid; if (im) im.hidden = showVid;
+    if (showVid) { if (!v.src) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
+  });
 
   /* ---------- Home + chrome ---------- */
   const shopLabel = () => (ACTIVE.length === 1 && ACTIVE[0].id === "sofas" ? t("nav_shop") : t("nav_all"));
@@ -174,7 +187,7 @@
     $("[data-grid-title]").textContent = ACTIVE.length > 1 ? t("all_items") : t("all_salons");
     $("[data-view-all]").textContent = t("view_all").replace("{n}", PRODUCTS.length).replace("{u}", PRODUCTS.length > 10 ? "قطعة" : "قطع");
     const offerHtml = OFFERS.length ? OFFERS.map(offerCard).join("") : '<div class="offers-empty"><span class="oe-ico" aria-hidden="true">%</span><div><b>' + esc(t("offers_empty_t")) + "</b><p>" + esc(t("offers_empty_d")) + '</p></div><a class="pill line" href="https://instagram.com/gallery_mohd_alzarif" target="_blank" rel="noopener">' + esc(t("follow_ig")) + "</a></div>";
-    $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); });
+    $$("[data-offers]").forEach((box) => { box.innerHTML = offerHtml; box.classList.toggle("is-empty", !OFFERS.length); box.classList.toggle("one", OFFERS.length === 1); });
     renderOrder();
   }
 

@@ -229,7 +229,10 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.12; text-wrap: balance; }
 .arch:hover img { transform: scale(1.05); }
 
 /* ---------- Offers ---------- */
-.offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 1.5rem; }
+.offers { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+.offers:not(.one) .o-img { aspect-ratio: 1; }
+.offer.vid-main .o-price, .offer.vid-main .o-tag { pointer-events: none; }
+.offer.vid-main .o-price { top: 0.8rem; bottom: auto; }
 .offers.is-empty { display: block; }
 .offer { display: grid; grid-template-rows: auto 1fr; border-radius: 10px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); }
 .o-img { position: relative; aspect-ratio: 4 / 3; background: var(--panel-2); }
@@ -242,6 +245,20 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.12; text-wrap: balance; }
 .o-body p { margin: 0; color: var(--soft); font-size: 0.95rem; }
 .o-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-top: auto; padding-top: 0.6rem; }
 .o-acts .pill { min-height: 46px; padding: 0 1.4rem; font-size: 0.92rem; }
+.o-img video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+.o-switch { position: absolute; top: 0.8rem; inset-inline-end: 0.8rem; z-index: 2; display: flex; padding: 3px; border-radius: 999px; background: rgba(11, 11, 11, 0.82); backdrop-filter: blur(6px); }
+.o-switch button { padding: 0.3rem 0.85rem; border-radius: 999px; font-size: 0.82rem; font-weight: 600; color: var(--soft); transition: background 0.2s, color 0.2s; }
+.o-switch button[aria-pressed="true"] { background: var(--gold); color: #0b0b0b; }
+.offer.has-vid .o-price { bottom: 0.8rem; }
+.offer.has-vid video:not([hidden]) ~ .o-price, .offer.has-vid video:not([hidden]) ~ .o-tag { display: none; }
+.offers.one { grid-template-columns: 1fr; }
+.offers.one .offer { grid-template-columns: 1.25fr 1fr; grid-template-rows: auto; }
+.offers.one .o-img { aspect-ratio: 4 / 3; }
+.offers.one .o-body { justify-content: center; gap: 0.8rem; padding: 2.2rem 2.4rem; }
+.offers.one .o-body h3 { font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 700; }
+.offers.one .o-body p { font-size: 1.02rem; line-height: 1.8; }
+.o-big { font-size: 2.4rem; font-weight: 700; color: var(--gold-2); line-height: 1; }
+@media (max-width: 820px) { .offers.one .offer { grid-template-columns: 1fr; } .offers.one .o-body { padding: 1.4rem 1.3rem 1.6rem; } }
 .offers-empty { display: flex; align-items: center; gap: 1.3rem; padding: 1.6rem 1.8rem; border-radius: 12px; background: var(--panel); border: 1px dashed rgba(201, 164, 90, 0.4); }
 .oe-ico { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font-size: 1.4rem; font-weight: 600; }
 .offers-empty div { flex: 1; }
