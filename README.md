@@ -33,3 +33,9 @@ Optional: `GITHUB_REPO` (default `mostafasaadcell-93/mohamadzarif_furniture`), `
 - `admin/index.html` — admin page · `api/admin.js` — the Vercel function behind it
 
 **Demo content:** product photos and names are placeholders. Replace them with the gallery's own products from the admin.
+
+## Videos and TikTok (admin)
+
+- **Videos:** the admin can add one video to a product or a weekly offer (MP4, up to 60 MB). The browser sends it in small pieces, the API joins them and commits `assets/media/v-<name>.mp4` plus a cover picture `v-<name>.jpg`. Videos saved from TikTok or CapCut play everywhere; raw iPhone camera videos (HEVC) get a warning because some Android phones can't play them.
+- **TikTok:** Admin → Settings → paste the TikTok link. It is stored as `social.tiktok` in `assets/js/data.js` and shows in the top bar, the contact page and the footer.
+- `vercel.json` gives the admin API up to 60 seconds, which joining a large video needs.

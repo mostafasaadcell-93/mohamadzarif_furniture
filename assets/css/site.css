@@ -459,3 +459,10 @@ h1, h2, h3, h4 { margin: 0; line-height: 1.12; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Product video + TikTok ---------- */
+.main-shot video { width: 100%; max-height: 78vh; display: block; background: #000; }
+.thumbs .t-vid { position: relative; }
+.thumbs .t-vid span { position: absolute; inset: 0; margin: auto; width: 30px; height: 30px; border-radius: 50%; background: rgba(11, 11, 11, 0.75); color: var(--gold); display: grid; place-items: center; font-size: 0.72rem; }
+.c-vid { position: absolute; top: 0.6rem; inset-inline-start: 0.6rem; z-index: 1; width: 30px; height: 30px; border-radius: 50%; background: rgba(11, 11, 11, 0.78); color: var(--gold); display: grid; place-items: center; font-size: 0.7rem; }
+@media (max-width: 820px) { .tt { display: none; } }

@@ -98,6 +98,9 @@ select option{background:#1d1d1d}
 .add-ph{border:1px dashed rgba(201,164,90,.5);display:grid;place-items:center;text-align:center;color:var(--muted);font-weight:600;font-size:.85rem;min-height:150px;padding:1rem;cursor:pointer}
 .add-ph:hover{color:var(--gold)}
 .add-ph input{display:none}
+.ph .pv video{width:100%;height:100%;object-fit:contain;background:#000}
+.ph .play{position:absolute;inset:0;margin:auto;width:42px;height:42px;border-radius:50%;background:rgba(11,11,11,.72);color:var(--gold);display:grid;place-items:center;font-size:1rem;pointer-events:none}
+.ph .vmeta{font-size:.78rem;color:var(--muted);line-height:1.4;word-break:break-word}
 .busy{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center}
 .busy .card{text-align:center;justify-items:center}
 .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
@@ -144,6 +147,7 @@ select option{background:#1d1d1d}
   <div class="tabs" role="tablist">
     <button role="tab" aria-selected="true" data-tab="products">Products · المنتجات<b id="nP">0</b></button>
     <button role="tab" aria-selected="false" data-tab="offers">Weekly offers · عروض الأسبوع<b id="nO">0</b></button>
+    <button role="tab" aria-selected="false" data-tab="settings">Settings · إعدادات</button>
   </div>
 
   <section id="tabProducts">
@@ -160,6 +164,16 @@ select option{background:#1d1d1d}
   <section id="tabOffers" hidden>
     <div class="bar"><p class="stats" style="margin:0;flex:1">Offers show on the home page and under "عروض الأسبوع". With none, the site shows a "no offers this week" message.</p><button class="btn btn-gold" id="addOffer">+ Add offer</button></div>
     <div class="list" id="olist"></div>
+  </section>
+
+  <section id="tabSettings" hidden>
+    <div class="sec" style="max-width:560px">
+      <h3>TikTok <span style="color:var(--muted);font-weight:400">· تيك توك</span></h3>
+      <p class="hint">Paste the link to your TikTok page. A TikTok button then shows on the website (top bar, contact page and footer). Leave it empty to hide the button.</p>
+      <div class="field"><label for="sTiktok">TikTok link <span>· رابط تيك توك</span></label><input type="url" id="sTiktok" dir="ltr" placeholder="https://www.tiktok.com/@yourname"></div>
+      <p class="err" id="sErr" hidden></p>
+      <button class="btn btn-gold" type="button" id="sSave">Save</button>
+    </div>
   </section>
 </main>
 
@@ -185,6 +199,11 @@ select option{background:#1d1d1d}
         <h3>Photos <span style="color:var(--muted);font-weight:400">· الصور</span></h3>
         <p class="hint">The first photo is the main one. Give a photo a colour name (Arabic and English) to make it a colour option.</p>
         <div class="photos" id="ePhotos"></div>
+      </div>
+      <div class="sec">
+        <h3>Video <span style="color:var(--muted);font-weight:400">· فيديو (optional)</span></h3>
+        <p class="hint">One video per product. It shows on the product page next to the photos.</p>
+        <div class="photos" id="eVideo"></div>
       </div>
       <div class="sec">
         <label class="check"><input type="checkbox" id="eFeat"> Show in “Most wanted · الأكثر طلبًا”</label>
@@ -222,6 +241,11 @@ select option{background:#1d1d1d}
       <div class="sec">
         <h3>Offer photo <span style="color:var(--muted);font-weight:400">· صورة العرض</span></h3>
         <div class="photos" id="oPhoto"></div>
+      </div>
+      <div class="sec">
+        <h3>Offer video <span style="color:var(--muted);font-weight:400">· فيديو العرض (optional)</span></h3>
+        <p class="hint">With a video and no photo, the offer opens on the video. With both, visitors switch between صورة and فيديو.</p>
+        <div class="photos" id="oVideo"></div>
       </div>
       <label class="check"><input type="checkbox" id="oHide"> Pause this offer (hide from the website) · إيقاف</label>
       <p class="err" id="oErr" hidden></p>
@@ -321,7 +345,8 @@ async function start() {
 }
 document.querySelectorAll("[data-tab]").forEach(b => b.addEventListener("click", () => {
   document.querySelectorAll("[data-tab]").forEach(x => x.setAttribute("aria-selected", String(x === b)));
-  $("tabProducts").hidden = b.dataset.tab !== "products"; $("tabOffers").hidden = b.dataset.tab !== "offers";
+  $("tabProducts").hidden = b.dataset.tab !== "products"; $("tabOffers").hidden = b.dataset.tab !== "offers"; $("tabSettings").hidden = b.dataset.tab !== "settings";
+  if (b.dataset.tab === "settings") { $("sTiktok").value = (DATA.social && DATA.social.tiktok) || ""; $("sErr").hidden = true; }
 }));
 
 /* ---------- products list ---------- */
@@ -389,29 +414,89 @@ async function uploadNew(photos, prefix, images) {
 function usedFiles(products, offers) {
   const s = new Set(), add = f => { s.add("assets/products/" + fileOf(f, 0)); s.add("assets/products/" + fileOf(f, 1)); };
   products.forEach(p => p.imgs.forEach(add)); offers.forEach(o => o.img && add(o.img));
+  // videos uploaded here (v-…) are removed with their product or offer; the site's own videos are never touched
+  products.concat(offers).forEach(x => { if (x.vid && /^v-/.test(x.vid)) { s.add("assets/media/" + x.vid + ".mp4"); s.add("assets/media/" + x.vid + ".jpg"); } });
   return s;
 }
-async function commit(products, offers, images, message) {
+async function commit(products, offers, images, message, social) {
   const before = usedFiles(DATA.products, DATA.offers), after = usedFiles(products, offers);
   const remove = [...before].filter(f => !after.has(f));
-  const j = await call("save", { data: { cats: DATA.cats, products, offers }, version: VERSION, images, remove, message });
-  DATA.products = products; DATA.offers = offers; VERSION = j.version;
+  const soc = social || DATA.social, data = { cats: DATA.cats, products, offers };
+  if (soc && Object.keys(soc).length) data.social = soc;
+  const j = await call("save", { data, version: VERSION, images, remove, message });
+  DATA.products = products; DATA.offers = offers; VERSION = j.version; if (social) DATA.social = social;
   $("pendingNote").hidden = false; clearTimeout(commit.t); commit.t = setTimeout(() => $("pendingNote").hidden = true, 90000);
+}
+
+/* ---------- videos (shared by products and offers) ---------- */
+const VIDEO_MAX_MB = 60, PIECE = 2400000;   // pieces of 2.4 MB keep every request under the server's limit
+const mb = n => (n / 1048576).toFixed(1) + " MB";
+// a frame from the video, used as its cover picture
+function posterOf(file) {
+  return new Promise(res => {
+    const v = document.createElement("video"), url = URL.createObjectURL(file); let done = false;
+    const finish = (dur) => { if (done) return; done = true;
+      const c = document.createElement("canvas"), w = v.videoWidth || 720, h = v.videoHeight || 1280, k = Math.min(1, 960 / Math.max(w, h));
+      c.width = Math.round(w * k); c.height = Math.round(h * k); const x = c.getContext("2d"); x.fillStyle = "#111"; x.fillRect(0, 0, c.width, c.height);
+      try { x.drawImage(v, 0, 0, c.width, c.height); } catch (_) {}
+      c.toBlob(b => { URL.revokeObjectURL(url); res({ blob: b, dur: dur || v.duration || 0 }); }, "image/jpeg", .82); };
+    v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+    v.addEventListener("loadeddata", () => { try { v.currentTime = Math.min(1, (v.duration || 2) / 2); } catch (_) { finish(); } });
+    v.addEventListener("seeked", () => setTimeout(() => finish(v.duration), 80));
+    v.addEventListener("error", () => finish(0));
+    setTimeout(() => finish(0), 8000); v.load();
+  });
+}
+// iPhone camera videos (HEVC) don't play on every phone: look for that format inside the file
+async function isHevc(file) {
+  const scan = async (blob) => { const t = new TextDecoder("latin1").decode(await blob.arrayBuffer()); return /hvc1|hev1|dvh1|dvhe/.test(t); };
+  const n = 4 * 1048576;
+  try { return (await scan(file.slice(0, n))) || (file.size > n && await scan(file.slice(Math.max(n, file.size - n)))); } catch (_) { return false; }
+}
+async function prepVideo(file) {
+  if (!file) return null;
+  if (!/^video\//.test(file.type) && !/\.(mp4|mov|m4v)$/i.test(file.name)) { toast("Please choose a video file (MP4)."); return null; }
+  if (file.size > VIDEO_MAX_MB * 1048576) { toast(`This video is ${mb(file.size)}. The limit is ${VIDEO_MAX_MB} MB: save it from TikTok or CapCut, or send it to yourself on WhatsApp first, then try again. · الفيديو كبير`); return null; }
+  busy("Preparing video…");
+  try {
+    const hevc = await isHevc(file), p = await posterOf(file);
+    return { isNew: true, file, blobPoster: p.blob, preview: URL.createObjectURL(file), size: file.size, hevc };
+  } finally { busy(""); }
+}
+async function uploadVideo(v, prefix, images) {
+  const id = `v-${prefix}-${rid()}`.slice(0, 60), n = Math.ceil(v.file.size / PIECE), parts = [];
+  for (let k = 0; k < n; k++) {
+    busy(`Uploading video… ${Math.round(k / n * 100)}%`);
+    parts.push((await call("videoPart", { b64: await toB64(v.file.slice(k * PIECE, (k + 1) * PIECE)) })).sha);
+  }
+  busy("Finishing video…");
+  const up = await call("videoJoin", { name: id + ".mp4", parts }); images.push({ path: up.path, sha: up.sha });
+  if (v.blobPoster) { const po = await call("uploadMedia", { name: id + ".jpg", b64: await toB64(v.blobPoster) }); images.push({ path: po.path, sha: po.sha }); }
+  return id;
+}
+// box: the element to draw in; get/set: read and replace the editor's video ({id} saved, or a new one from prepVideo)
+function renderVideo(box, get, set) {
+  const v = get();
+  box.innerHTML = (v ? `<div class="ph"><div class="pv">${v.isNew ? `<video src="${v.preview}" muted playsinline controls></video><span class="n">NEW</span>` : `<img src="/assets/media/${esc(v.id)}.jpg" alt="" onerror="this.style.visibility='hidden'"><span class="play">▶</span>`}</div>
+      <div class="pf"><div class="vmeta">${v.isNew ? esc(mb(v.size)) + (v.hevc ? "<br>⚠ iPhone format (HEVC): it may not play on some Android phones. A video saved from TikTok or CapCut is safer." : "") : "Saved video · فيديو محفوظ"}</div><div class="pb"><button type="button" data-vrm>✕ Remove</button></div></div></div>` : "") +
+    `<label class="add-ph"><input type="file" accept="video/mp4,video/quicktime,video/*"><span>${v ? "Replace video" : "+ Add video · زيد فيديو"}<br><small style="font-weight:400">MP4, up to ${VIDEO_MAX_MB} MB</small></span></label>`;
+  box.querySelector("input").addEventListener("change", async e => { const got = await prepVideo(e.target.files[0]); if (got) { const old = get(); old && old.preview && URL.revokeObjectURL(old.preview); set(got); renderVideo(box, get, set); } });
+  const rm = box.querySelector("[data-vrm]"); if (rm) rm.addEventListener("click", () => { const old = get(); old && old.preview && URL.revokeObjectURL(old.preview); set(null); renderVideo(box, get, set); });
 }
 
 /* ---------- product editor ---------- */
 function openEditor(p) {
-  ed = { p, isNew: !p, photos: [] };
+  ed = { p, isNew: !p, photos: [], video: p && p.vid ? { id: p.vid } : null };
   if (p) { const col = {}; (p.colors || []).forEach(c => col[c.i] = c); ed.photos = p.imgs.map((f, i) => ({ file: f, ar: col[i] ? col[i].ar : "", en: col[i] ? col[i].en : "" })); }
   $("edTitle").textContent = p ? "Edit product · تعديل" : "Add product · منتج جديد";
   $("eAr").value = p ? p.ar : ""; $("eEn").value = p ? p.en : ""; $("eCode").value = p ? p.code || "" : ""; $("ePrice").value = p ? p.price || "" : ""; $("eDar").value = p ? p.dar || "" : ""; $("eDen").value = p ? p.den || "" : ""; $("eCover").checked = p ? !!p.cover : true;
   $("eCat").value = p ? p.cat : ($("fCat").value || DATA.cats[0].id);
   $("eFeat").checked = !!(p && p.feat); $("eFresh").checked = p ? !!p.fresh : true; $("eHide").checked = !!(p && p.hide);
-  $("edDelete").hidden = !p; $("edErr").hidden = true; renderPhotos();
+  $("edDelete").hidden = !p; $("edErr").hidden = true; renderPhotos(); renderVideo($("eVideo"), () => ed.video, v => ed.video = v);
   $("editor").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("eAr").focus(), 50);
 }
 function closeAll() {
-  [ed, oed].forEach(x => x && x.photos.forEach(ph => ph.preview && URL.revokeObjectURL(ph.preview)));
+  [ed, oed].forEach(x => { if (!x) return; x.photos.forEach(ph => ph.preview && URL.revokeObjectURL(ph.preview)); x.video && x.video.preview && URL.revokeObjectURL(x.video.preview); });
   ed = oed = null; $("editor").hidden = $("oEditor").hidden = true; document.body.style.overflow = "";
 }
 document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeAll));
@@ -445,6 +530,8 @@ $("edSave").addEventListener("click", async () => {
   try {
     await uploadNew(ed.photos, "u-" + slug(en || "item"), images);
     p.imgs = ed.photos.map(ph => ph.file);
+    if (ed.video && ed.video.isNew) ed.video = { id: await uploadVideo(ed.video, slug(en || "item"), images) };
+    ed.video ? p.vid = ed.video.id : delete p.vid;
     p.colors = ed.photos.map((ph, i) => ({ ar: ph.ar.trim() || ph.en.trim(), en: ph.en.trim() || ph.ar.trim(), i })).filter(c => c.ar);
     let products = DATA.products.slice();
     if (isNew) products.unshift(p); else products = products.map(x => x.id === old.id ? p : x);
@@ -460,10 +547,10 @@ function renderOffers() {
   $("nO").textContent = DATA.offers.filter(o => !o.hide).length;
   $("olist").innerHTML = DATA.offers.length ? DATA.offers.map((o, i) => {
     const p = o.pid && DATA.products.find(x => x.id === o.pid), pic = o.img || (p && p.imgs[0]);
-    return `<div class="row"><div class="th">${pic ? `<img src="${imgUrl(pic, 1)}" alt="">` : ""}</div>
+    return `<div class="row"><div class="th">${pic ? `<img src="${imgUrl(pic, 1)}" alt="">` : o.vid ? `<img src="/assets/media/${esc(o.vid)}.jpg" alt="" onerror="this.style.visibility='hidden'">` : ""}</div>
       <div><div class="nm">${esc(o.en)}<span class="ar" dir="rtl">${esc(o.ar)}</span></div>
         <div class="meta">${o.price ? esc(o.price) : "No price"}${o.was ? " (was " + esc(o.was) + ")" : ""}${p ? " · " + esc(pname(p)) : ""}</div>
-        ${o.hide ? `<div class="tags"><span class="tag">Paused</span></div>` : ""}</div>
+        ${o.hide || o.vid ? `<div class="tags">${o.vid ? `<span class="tag">▶ Video</span>` : ""}${o.hide ? `<span class="tag">Paused</span>` : ""}</div>` : ""}</div>
       <div class="acts"><button class="btn btn-line sm" data-oup="${i}" ${i === 0 ? "disabled" : ""} aria-label="Move up">↑</button><button class="btn btn-line sm" data-oedit="${o.id}">Edit</button><button class="btn btn-danger sm" data-odel="${o.id}">Delete</button></div></div>`;
   }).join("") : `<div class="empty">No weekly offers yet. The website shows “ما في عروض هالأسبوع بعد”.<br><br><button class="btn btn-gold" type="button" onclick="openOffer(null)">+ Add the first offer</button></div>`;
 }
@@ -476,13 +563,13 @@ $("olist").addEventListener("click", async e => {
   b.dataset.oedit ? openOffer(o) : askDelete("offer", o);
 });
 function openOffer(o) {
-  oed = { o, isNew: !o, photos: o && o.img ? [{ file: o.img, ar: "", en: "" }] : [] };
+  oed = { o, isNew: !o, photos: o && o.img ? [{ file: o.img, ar: "", en: "" }] : [], video: o && o.vid ? { id: o.vid } : null };
   $("oTitle").textContent = o ? "Edit offer · تعديل العرض" : "New weekly offer · عرض جديد";
   $("oAr").value = o ? o.ar : ""; $("oEn").value = o ? o.en : ""; $("oDar").value = o ? o.dar || "" : ""; $("oDen").value = o ? o.den || "" : "";
   $("oPrice").value = o ? o.price || "" : ""; $("oWas").value = o ? o.was || "" : ""; $("oHide").checked = !!(o && o.hide);
   $("oPid").innerHTML = `<option value="">None · بدون</option>` + DATA.products.map(p => `<option value="${p.id}">${esc(pname(p))} · ${esc(p.code || "")}</option>`).join("");
   $("oPid").value = o && o.pid ? o.pid : "";
-  $("oDelete").hidden = !o; $("oErr").hidden = true; renderOfferPhoto();
+  $("oDelete").hidden = !o; $("oErr").hidden = true; renderOfferPhoto(); renderVideo($("oVideo"), () => oed.video, v => oed.video = v);
   $("oEditor").hidden = false; document.body.style.overflow = "hidden"; setTimeout(() => $("oAr").focus(), 50);
 }
 function renderOfferPhoto() {
@@ -495,7 +582,7 @@ function renderOfferPhoto() {
 $("oSave").addEventListener("click", async () => {
   const ar = $("oAr").value.trim(), en = $("oEn").value.trim(), pid = $("oPid").value;
   if (!ar && !en) return showErr("oErr", "Please enter a title (Arabic or English).");
-  if (!oed.photos.length && !pid) return showErr("oErr", "Add a photo or link a product.");
+  if (!oed.photos.length && !pid && !oed.video) return showErr("oErr", "Add a photo or a video, or link a product.");
   const old = oed.o, isNew = oed.isNew, o = isNew ? { id: "of-" + rid() } : { ...old };
   o.ar = ar || en; o.en = en || ar;
   const set = (k, v) => v ? o[k] = v : delete o[k];
@@ -505,6 +592,10 @@ $("oSave").addEventListener("click", async () => {
   try {
     await uploadNew(oed.photos, "o-" + slug(en || "offer"), images);
     oed.photos.length ? o.img = oed.photos[0].file : delete o.img;
+    if (oed.video && oed.video.isNew) oed.video = { id: await uploadVideo(oed.video, slug(en || "offer"), images) };
+    oed.video ? o.vid = oed.video.id : delete o.vid;
+    // video-first card when there is a video and no photo of its own
+    if (o.vid && !o.img) o.vmain = 1; else if (!(old && old.vmain && old.vid === o.vid && old.img === o.img)) delete o.vmain;
     let offers = DATA.offers.slice(); if (isNew) offers.unshift(o); else offers = offers.map(x => x.id === old.id ? o : x);
     busy("Saving…"); await commit(DATA.products, offers, images, `${isNew ? "Add" : "Edit"} offer ${o.en}`);
     closeAll(); renderOffers(); toast("Offer saved. Live in about a minute.", true);
@@ -512,6 +603,17 @@ $("oSave").addEventListener("click", async () => {
   finally { busy(""); $("oSave").disabled = false; }
 });
 $("oDelete").addEventListener("click", () => oed && oed.o && askDelete("offer", oed.o));
+
+/* ---------- settings ---------- */
+$("sSave").addEventListener("click", async () => {
+  let link = $("sTiktok").value.trim();
+  if (link && /^@?[A-Za-z0-9._]{2,30}$/.test(link)) link = "https://www.tiktok.com/@" + link.replace(/^@/, "");   // just the username is fine too
+  if (link && !/^https:\/\/((www|vm|vt)\.)?tiktok\.com\/\S+$/.test(link)) return showErr("sErr", "That doesn't look like a TikTok link. Example: https://www.tiktok.com/@yourname");
+  $("sErr").hidden = true; $("sSave").disabled = true; busy("Saving…");
+  try { await commit(DATA.products, DATA.offers, [], "Update TikTok link", { ...(DATA.social || {}), tiktok: link }); $("sTiktok").value = link; toast("Saved. Live in about a minute.", true); }
+  catch (err) { showErr("sErr", "Couldn't save: " + err.message); }
+  finally { busy(""); $("sSave").disabled = false; }
+});
 
 /* ---------- delete ---------- */
 let pending = null;

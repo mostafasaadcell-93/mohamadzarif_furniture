@@ -8,6 +8,8 @@
   const D = window.MZ_DATA || { cats: [], products: [], offers: [] };
   const CATS = D.cats, PRODUCTS = D.products.filter((p) => !p.hide), OFFERS = (D.offers || []).filter((o) => !o.hide);
   const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+  const TIKTOK = D.social && /^https:\/\/((www|vm|vt)\.)?tiktok\.com\//.test(D.social.tiktok || "") ? D.social.tiktok : "";   /* set from the admin page (Settings) */
+  const TT_HANDLE = (TIKTOK.match(/@[A-Za-z0-9._]+/) || ["TikTok"])[0];
   const ACTIVE = CATS.filter((c) => PRODUCTS.some((p) => p.cat === c.id)); /* only categories that have pieces */
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -65,6 +67,7 @@
     $("[data-lang]").textContent = lang === "ar" ? "EN" : "عربي";
     $$("[data-wa]").forEach((a) => (a.href = wa(t("hi"))));
     $$("[data-maps]").forEach((a) => (a.href = MAPS));
+    $$("[data-tiktok]").forEach((a) => { a.hidden = !TIKTOK; if (TIKTOK) { (a.tagName === "A" ? a : a.querySelector("a")).href = TIKTOK; const h = a.querySelector("[data-tt-handle]"); if (h) h.textContent = TT_HANDLE; const l = a.querySelector("[data-tt-label]"); if (l) l.textContent = TT_HANDLE === "TikTok" ? "TikTok" : "TikTok · " + TT_HANDLE; } });
     $("[data-year]").textContent = new Date().getFullYear();
   }
   $("[data-lang]").addEventListener("click", () => { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("mz-lang", lang); } catch (e) {} applyLang(); renderAll(); route(); sync(); });
@@ -132,7 +135,7 @@
   const askLink = (p) => wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + "\n" + link(p));
   function card(p) {
     const second = p.imgs[1] ? '<img class="alt" src="' + img(p.imgs[1], true) + '" alt="" loading="lazy">' : "";
-    return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + '<span class="c-code" dir="ltr">' + esc(p.code) + "</span></a>" +
+    return '<article class="card"><a class="c-img" href="#p-' + p.id + '"><img src="' + img(p.imgs[0], true) + '" alt="' + esc(nm(p)) + '" loading="lazy">' + second + '<span class="c-code" dir="ltr">' + esc(p.code) + "</span>" + (p.vid ? '<span class="c-vid" aria-hidden="true">▶</span>' : "") + "</a>" +
       '<a class="c-body" href="#p-' + p.id + '"><span class="c-cat">' + esc(catName(p.cat)) + '</span><span class="c-name">' + esc(nm(p)) + "</span>" + (p.price ? '<span class="c-price" dir="ltr">' + esc(p.price) + "</span>" : "") + "</a>" +
       '<div class="c-acts"><a class="c-call" target="_blank" rel="noopener" href="' + askLink(p) + '">' + waIco + "<span>" + esc(p.price ? t("order_wa") : t("ask_price")) + '</span></a><button class="c-add" type="button" data-add="' + p.id + '" aria-label="' + esc(t("add")) + '">' + plus + "</button></div></article>";
   }
@@ -166,7 +169,8 @@
     $("[data-nav]").innerHTML = '<a href="#home" data-r="home">' + esc(t("nav_home")) + '</a><a href="#shop" data-r="shop">' + esc(shopLabel()) + '</a><a href="#offers" data-r="offers" class="hot">' + esc(t("nav_offers")) + '</a><a href="#about" data-r="about">' + esc(t("nav_about")) + '</a><a href="#visit" data-r="visit">' + esc(t("nav_contact")) + "</a>";
     $("[data-menu-list]").innerHTML = '<li><a href="#home">' + esc(t("nav_home")) + '</a></li><li><a href="#shop">' + esc(shopLabel()) + "</a></li>" + (ACTIVE.length > 1 ? ACTIVE.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") : "") + '<li><a href="#offers">' + esc(t("nav_offers")) + '</a></li><li><a href="#about">' + esc(t("nav_about")) + '</a></li><li><a href="#visit">' + esc(t("nav_contact")) + "</a></li>";
     $("[data-foot-links]").innerHTML = [["#visit", "nav_contact"], ["#shop", null], ["#about", "nav_about"], ["#offers", "nav_offers"], ["#visit", "visit_title"]].map(([h, k]) => '<li><a href="' + h + '">' + esc(k ? t(k) : shopLabel()) + "</a></li>").join("") +
-      (ACTIVE.length > 1 ? ACTIVE.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") : "") + '<li><a data-wa target="_blank" rel="noopener" href="' + wa(t("hi")) + '">' + esc(t("whatsapp")) + "</a></li>";
+      (ACTIVE.length > 1 ? ACTIVE.map((c) => '<li><a href="#shop-' + c.id + '">' + esc(nm(c)) + "</a></li>").join("") : "") + '<li><a data-wa target="_blank" rel="noopener" href="' + wa(t("hi")) + '">' + esc(t("whatsapp")) + "</a></li>" +
+      (TIKTOK ? '<li><a target="_blank" rel="noopener" href="' + esc(TIKTOK) + '">TikTok</a></li>' : "");
     $("[data-slides]").innerHTML = SLIDES.map((p, i) => '<figure class="slide' + (i === si ? " on" : "") + '"><img src="' + img(p.imgs[0]) + '" alt="' + esc(nm(p)) + '"' + (i ? ' loading="lazy"' : ' fetchpriority="high"') + '><figcaption><b>' + esc(nm(p)) + '</b><small dir="ltr">' + esc(p.code) + '</small></figcaption><a href="#p-' + p.id + '" aria-label="' + esc(nm(p)) + '"></a></figure>').join("");
     $("[data-dots]").innerHTML = SLIDES.map((_, i) => '<button type="button" aria-label="' + (i + 1) + '" data-dot="' + i + '" aria-current="' + (i === si) + '"></button>').join("");
     const fresh = PRODUCTS.filter((p) => p.fresh);
@@ -238,8 +242,9 @@
     const draw = () => {
       const msg = wa(t("ask_hello") + "\n" + nm(p) + " · " + p.code + (colour >= 0 ? " · " + nm(p.colors[colour]) : "") + "\n" + link(p));
       box.innerHTML =
-        '<div class="pd-media"><div class="main-shot"><img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '"></div>' +
-        (p.imgs.length > 1 ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") + "</div>" : "") + "</div>" +
+        '<div class="pd-media"><div class="main-shot">' + (shot === "v" ? '<video src="assets/media/' + p.vid + '.mp4" poster="assets/media/' + p.vid + '.jpg" controls playsinline autoplay></video>' : '<img src="' + img(p.imgs[shot]) + '" alt="' + esc(nm(p)) + '">') + "</div>" +
+        (p.imgs.length > 1 || p.vid ? '<div class="thumbs">' + p.imgs.map((m, i) => '<button type="button" data-shot="' + i + '" aria-pressed="' + (i === shot) + '"><img src="' + img(m, true) + '" alt=""></button>').join("") +
+          (p.vid ? '<button type="button" class="t-vid" data-shot="v" aria-pressed="' + (shot === "v") + '" aria-label="' + esc(t("o_video")) + '"><img src="assets/media/' + p.vid + '.jpg" alt=""><span>▶</span></button>' : "") + "</div>" : "") + "</div>" +
         '<div class="pd-info"><p class="p-cat">' + esc(catName(p.cat)) + '</p><h1 class="p-name">' + esc(nm(p)) + '</h1><p class="p-code" dir="ltr">' + esc(t("code")) + " " + esc(p.code) + "</p>" +
         ((lang === "ar" ? p.dar : p.den) ? '<p class="p-desc">' + esc(lang === "ar" ? p.dar : p.den) + "</p>" : "") +
         (p.price ? '<p class="p-price" dir="ltr">' + esc(p.price) + "</p>" : "") +
@@ -253,7 +258,7 @@
     draw();
     box.onclick = (e) => {
       const s = e.target.closest("[data-shot]"), c = e.target.closest("[data-col]"), q = e.target.closest("[data-q]");
-      if (s) { shot = +s.dataset.shot; draw(); }
+      if (s) { shot = s.dataset.shot === "v" ? "v" : +s.dataset.shot; draw(); }
       else if (c) { colour = +c.dataset.col; if (p.colors[colour].i != null && p.imgs[p.colors[colour].i]) shot = p.colors[colour].i; draw(); }
       else if (q) { qty = Math.max(1, Math.min(20, qty + +q.dataset.q)); draw(); }
       else if (e.target.closest("[data-add-pdp]")) addToOrder(p.id, colour, qty);

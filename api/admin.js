@@ -26,6 +26,11 @@ const AUTHOR = {
 };
 const IMG_NAME = /^[a-z0-9][a-z0-9-]*\.(webp|jpg)$/;
 const IMG_PATH = /^assets\/products\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
+// videos uploaded from the admin: assets/media/v-<name>.mp4 with a poster v-<name>.jpg ("v-" keeps them apart from the site's own videos)
+const MEDIA_NAME = /^v-[a-z0-9][a-z0-9-]{0,60}\.(mp4|jpg)$/;
+const MEDIA_PATH = /^assets\/media\/v-[a-z0-9][a-z0-9-]{0,60}\.(mp4|jpg)$/;
+const PART_MAX = 3500000;                 // base64 characters per request (Vercel's body limit is 4.5 MB)
+const VIDEO_MAX = 60 * 1024 * 1024;       // whole video, bytes
 const SESSION_HOURS = 12;
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 };
 
@@ -135,6 +140,7 @@ function checkData(d) {
     if (!txt(p.ar, 160) || !txt(p.en, 160) || !(p.ar.trim() || p.en.trim())) throw new HttpError(400, `Product ${p.id} needs a name`);
     if (!cats.has(p.cat)) throw new HttpError(400, `Product ${p.en || p.ar} has an unknown category`);
     if (!Array.isArray(p.imgs) || !p.imgs.length) throw new HttpError(400, `Product ${p.en || p.ar} needs at least one photo`);
+    if (p.vid !== undefined && !(typeof p.vid === "string" && ID.test(p.vid))) throw new HttpError(400, `Product ${p.en || p.ar} has an invalid video`);
   }
   const oids = new Set();
   for (const o of d.offers) {
@@ -142,6 +148,15 @@ function checkData(d) {
     oids.add(o.id);
     if (!txt(o.ar, 160) || !txt(o.en, 160) || !(o.ar.trim() || o.en.trim())) throw new HttpError(400, "Every offer needs a title");
     if (o.pid && !ids.has(o.pid)) throw new HttpError(400, `Offer ${o.en || o.ar} points to a product that no longer exists`);
+    if (o.vid !== undefined && !(typeof o.vid === "string" && ID.test(o.vid))) throw new HttpError(400, `Offer ${o.en || o.ar} has an invalid video`);
+  }
+  if (d.social !== undefined) {
+    const s = d.social;
+    if (!s || typeof s !== "object" || Array.isArray(s)) throw new HttpError(400, "Invalid social links");
+    for (const k of Object.keys(s)) {
+      if (k !== "tiktok") throw new HttpError(400, "Unknown social link");
+      if (s[k] && !/^https:\/\/((www|vm|vt)\.)?tiktok\.com\/[^\s"'<>]{1,200}$/.test(s[k])) throw new HttpError(400, "The TikTok link must look like https://www.tiktok.com/@yourname");
+    }
   }
 }
 
@@ -206,13 +221,48 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, path: "assets/products/" + name, sha: blob.sha });
     }
 
+    if (action === "videoPart") {
+      // a video arrives in pieces: each piece becomes a git blob, and "videoJoin" glues them into one file
+      const b64 = String(body.b64 || "");
+      if (!b64 || b64.length > PART_MAX) throw new HttpError(400, "Video piece is empty or too large");
+      const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+      return send(res, 200, { ok: true, sha: blob.sha });
+    }
+
+    if (action === "videoJoin") {
+      const name = String(body.name || ""), parts = Array.isArray(body.parts) ? body.parts : [];
+      if (!MEDIA_NAME.test(name) || !name.endsWith(".mp4")) throw new HttpError(400, "Invalid video name");
+      if (!parts.length || parts.length > 40 || parts.some(x => !/^[0-9a-f]{40}$/.test(x))) throw new HttpError(400, "Invalid video pieces");
+      let sha = parts[0];
+      if (parts.length > 1) {
+        const bufs = []; let total = 0;
+        for (const x of parts) {
+          const b = Buffer.from((await gh(`/git/blobs/${x}`)).content, "base64");
+          total += b.length; if (total > VIDEO_MAX) throw new HttpError(400, "The video is too large");
+          bufs.push(b);
+        }
+        sha = (await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: Buffer.concat(bufs).toString("base64"), encoding: "base64" }) })).sha;
+      }
+      return send(res, 200, { ok: true, path: "assets/media/" + name, sha });
+    }
+
+    if (action === "uploadMedia") {
+      // the video's poster picture
+      const name = String(body.name || "");
+      if (!MEDIA_NAME.test(name) || !name.endsWith(".jpg")) throw new HttpError(400, "Invalid poster name");
+      const b64 = String(body.b64 || "");
+      if (!b64 || b64.length > PART_MAX) throw new HttpError(400, "Poster is empty or too large");
+      const blob = await gh(`/git/blobs`, { method: "POST", body: JSON.stringify({ content: b64, encoding: "base64" }) });
+      return send(res, 200, { ok: true, path: "assets/media/" + name, sha: blob.sha });
+    }
+
     if (action === "save") {
       const data = body.data;
       checkData(data);
       const cur = await readFile(CATALOG, h.head);
       if (body.version !== cur.sha) throw new HttpError(409, "The catalog was changed from another device. Reload the admin page and try again.");
-      const images = (body.images || []).filter(i => i && IMG_PATH.test(i.path) && /^[0-9a-f]{40}$/.test(i.sha));
-      const remove = (body.remove || []).filter(p => typeof p === "string" && IMG_PATH.test(p));
+      const images = (body.images || []).filter(i => i && (IMG_PATH.test(i.path) || MEDIA_PATH.test(i.path)) && /^[0-9a-f]{40}$/.test(i.sha));
+      const remove = (body.remove || []).filter(p => typeof p === "string" && (IMG_PATH.test(p) || MEDIA_PATH.test(p)));   // MEDIA_PATH only matches admin uploads (v-…), never the site's own videos
       const head = "/* Gallery Mohamad Al Zarif: categories, products and weekly offers.\n   Edited by the admin page (/admin): every save rewrites this file. */\n";
       const files = [{ path: CATALOG, text: head + "window.MZ_DATA=" + JSON.stringify(data) + ";\n" }, ...images.map(i => ({ path: i.path, sha: i.sha }))];
       const out = await commitFiles(h, files, remove, String(body.message || "Update products"));
